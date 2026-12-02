@@ -20,10 +20,19 @@ type SelectorLocalitateProps = {
   /** Numele localității alese, sau `null` pentru „Toate”. */
   valoareSelectata: string | null;
   onSchimbare: (localitate: string | null) => void;
+  /** Ascunde „Toate localitățile” (ex. în formular, unde trebuie aleasă una anume). */
+  faraOptiuneaToate?: boolean;
 };
 
 // Un buton „📍 Localitate: Toate ▾”, care deschide o fereastră cu lista localităților.
-export function SelectorLocalitate({ judet, valoareSelectata, onSchimbare }: SelectorLocalitateProps) {
+export function SelectorLocalitate({
+  judet,
+  valoareSelectata,
+  onSchimbare,
+  faraOptiuneaToate = false,
+}: SelectorLocalitateProps) {
+  const textGol = faraOptiuneaToate ? 'Alege' : 'Toate';
+
   const [deschis, setDeschis] = useState(false);
   const [text, setText] = useState('');
 
@@ -44,7 +53,7 @@ export function SelectorLocalitate({ judet, valoareSelectata, onSchimbare }: Sel
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
         <ThemedView type="backgroundElement" style={styles.buton}>
           <ThemedText type="small">
-            📍 Localitate: <ThemedText type="smallBold">{valoareSelectata ?? 'Toate'}</ThemedText>
+            📍 Localitate: <ThemedText type="smallBold">{valoareSelectata ?? textGol}</ThemedText>
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             ▾
@@ -82,7 +91,7 @@ export function SelectorLocalitate({ judet, valoareSelectata, onSchimbare }: Sel
                 keyboardDismissMode="on-drag"
                 contentContainerStyle={styles.lista}
                 ListHeaderComponent={
-                  cuvant === '' ? (
+                  cuvant === '' && !faraOptiuneaToate ? (
                     <Rand
                       eticheta="Toate localitățile"
                       selectat={valoareSelectata === null}
