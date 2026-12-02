@@ -1,5 +1,13 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { type ComponentRef, useRef, useState } from 'react';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Bifa } from '@/components/bifa';
@@ -9,12 +17,24 @@ import { Chips } from '@/components/chips';
 import { Comutator } from '@/components/comutator';
 import { InputText } from '@/components/input-text';
 import { SelectorLocalitate } from '@/components/selector-localitate';
+import { SelectorPoza } from '@/components/selector-poza';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { JUDETE } from '@/constants/localitati';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { UNITATI } from '@/constants/unitati';
-import type { CategorieId, TipAnunt, UnitatePret } from '@/types/anunt';
+import { useTheme } from '@/hooks/use-theme';
+import type { TipAnunt, UnitatePret } from '@/types/anunt';
+import { formatPret, formatTelefon } from '@/utils/format';
+import {
+  curataPret,
+  FORMULAR_GOL,
+  type FormularAnunt,
+  valideazaFormular,
+} from '@/utils/formular-anunt';
+
+const LUNGIME_MAX_TITLU = 80;
+const LUNGIME_MAX_DESCRIERE = 1000;
 
 // Deocamdată avem un singur județ.
 const JUDET = JUDETE[0];
@@ -25,48 +45,36 @@ const OPTIUNI_UNITATE = (Object.keys(UNITATI) as UnitatePret[]).map((u) => ({
   eticheta: UNITATI[u],
 }));
 
-const LUNGIME_MAX_TITLU = 80;
-const LUNGIME_MAX_DESCRIERE = 1000;
-
-// Ce completează utilizatorul în formular.
-type Formular = {
-  tip: TipAnunt;
-  categorie: CategorieId | null;
-  titlu: string;
-  descriere: string;
-  /** Prețul exact cum l-a scris omul (ex. „1,50”). Îl transformăm în număr la Publică. */
-  pretText: string;
-  unitate: UnitatePret | null;
-  negociabil: boolean;
-  localitate: string | null;
-  telefon: string;
-};
-
-const FORMULAR_GOL: Formular = {
-  tip: 'vand',
-  categorie: null,
-  titlu: '',
-  descriere: '',
-  pretText: '',
-  unitate: null,
-  negociabil: false,
-  localitate: null,
-  telefon: '',
-};
-
-// Păstrează doar cifrele și cel mult un separator zecimal („,” sau „.”).
-function curataPret(text: string): string {
-  const doarCifre = text.replace(/[^0-9.,]/g, '');
-  const [parteIntreaga, ...rest] = doarCifre.split(/[.,]/);
-  return rest.length === 0 ? parteIntreaga : `${parteIntreaga},${rest.join('')}`;
-}
-
 export default function AdaugaScreen() {
-  const [formular, setFormular] = useState<Formular>(FORMULAR_GOL);
+  const theme = useTheme();
+  const [formular, setFormular] = useState<FormularAnunt>(FORMULAR_GOL);
+  // Erorile apar abia după prima apăsare pe „Publică”, nu cât timp omul încă scrie.
+  const [aIncercatSaPublice, setAIncercatSaPublice] = useState(false);
+  // O „referință” la ScrollView, ca să-l putem derula sus din cod.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  // Verificăm la fiecare redesenare: după prima încercare, erorile dispar pe măsură ce le corectezi.
+  const { erori, anunt } = valideazaFormular(formular, JUDET.nume);
+  const eroriAfisate = aIncercatSaPublice ? erori : {};
 
   // Schimbă un singur câmp, la fel ca `schimba` de pe ecranul Caută.
-  function schimba<K extends keyof Formular>(cheie: K, valoare: Formular[K]) {
+  function schimba<K extends keyof FormularAnunt>(cheie: K, valoare: FormularAnunt[K]) {
     setFormular({ ...formular, [cheie]: valoare });
+  }
+
+  function publica() {
+    setAIncercatSaPublice(true);
+    if (anunt === null) return; // sunt erori: le afișăm și ne oprim aici
+
+    // Deocamdată doar confirmăm. Salvarea reală vine în Etapa 8 (Supabase).
+    Alert.alert(
+      'Anunțul e gata ✅',
+      `${anunt.titlu}\n${formatPret(anunt.pret, anunt.unitate)}\n${anunt.localitate} · ${formatTelefon(anunt.telefon)}\n\n` +
+        'Îl vom putea salva după ce conectăm baza de date.',
+    );
+    setFormular(FORMULAR_GOL);
+    setAIncercatSaPublice(false);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
   }
 
   return (
@@ -75,10 +83,18 @@ export default function AdaugaScreen() {
         {/* Când apare tastatura, micșorează zona de dedesubt ca să nu acopere câmpurile. */}
         <KeyboardAvoidingView behavior="padding" style={styles.flex}>
           <ScrollView
+            ref={scrollRef}
             contentContainerStyle={styles.continut}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive">
             <ThemedText type="subtitle">Adaugă anunț</ThemedText>
+
+            <CampFormular eticheta="Poză (opțional)">
+              <SelectorPoza
+                uri={formular.pozaUri}
+                onSchimbare={(pozaUri) => schimba('pozaUri', pozaUri)}
+              />
+            </CampFormular>
 
             <CampFormular eticheta="Ce vrei să faci?">
               <Comutator<TipAnunt>
@@ -91,7 +107,7 @@ export default function AdaugaScreen() {
               />
             </CampFormular>
 
-            <CampFormular eticheta="Categorie">
+            <CampFormular eticheta="Categorie" eroare={eroriAfisate.categorie}>
               <CategoriiChips
                 valoareSelectata={formular.categorie}
                 onSchimbare={(categorie) => schimba('categorie', categorie)}
@@ -101,7 +117,8 @@ export default function AdaugaScreen() {
 
             <CampFormular
               eticheta="Titlu"
-              info={`${formular.titlu.length} / ${LUNGIME_MAX_TITLU}`}>
+              info={`${formular.titlu.length} / ${LUNGIME_MAX_TITLU}`}
+              eroare={eroriAfisate.titlu}>
               <InputText
                 value={formular.titlu}
                 onChangeText={(titlu) => schimba('titlu', titlu)}
@@ -113,7 +130,7 @@ export default function AdaugaScreen() {
             </CampFormular>
 
             <CampFormular
-              eticheta="Descriere"
+              eticheta="Descriere (opțional)"
               info={`${formular.descriere.length} / ${LUNGIME_MAX_DESCRIERE}`}>
               <InputText
                 value={formular.descriere}
@@ -125,7 +142,7 @@ export default function AdaugaScreen() {
               />
             </CampFormular>
 
-            <CampFormular eticheta="Preț">
+            <CampFormular eticheta="Preț" eroare={eroriAfisate.pretText ?? eroriAfisate.unitate}>
               <Bifa
                 eticheta="Preț negociabil"
                 bifat={formular.negociabil}
@@ -156,7 +173,9 @@ export default function AdaugaScreen() {
               )}
             </CampFormular>
 
-            <CampFormular eticheta={`Localitate · județul ${JUDET.nume}`}>
+            <CampFormular
+              eticheta={`Localitate · județul ${JUDET.nume}`}
+              eroare={eroriAfisate.localitate}>
               <SelectorLocalitate
                 judet={JUDET}
                 valoareSelectata={formular.localitate}
@@ -165,7 +184,7 @@ export default function AdaugaScreen() {
               />
             </CampFormular>
 
-            <CampFormular eticheta="Telefon">
+            <CampFormular eticheta="Telefon" eroare={eroriAfisate.telefon}>
               <InputText
                 value={formular.telefon}
                 onChangeText={(telefon) => schimba('telefon', telefon)}
@@ -176,6 +195,24 @@ export default function AdaugaScreen() {
                 maxLength={15}
               />
             </CampFormular>
+
+            {aIncercatSaPublice && anunt === null && (
+              <ThemedText type="small" style={styles.eroareGenerala}>
+                Mai ai de completat câmpurile marcate cu roșu.
+              </ThemedText>
+            )}
+
+            <Pressable
+              onPress={publica}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.butonPublica,
+                { backgroundColor: theme.text, opacity: pressed ? 0.7 : 1 },
+              ]}>
+              <ThemedText type="smallBold" themeColor="background" style={styles.textPublica}>
+                Publică
+              </ThemedText>
+            </Pressable>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -210,5 +247,18 @@ const styles = StyleSheet.create({
   inputPret: {
     flex: 1,
     maxWidth: 160,
+  },
+  eroareGenerala: {
+    color: '#D93025',
+    textAlign: 'center',
+  },
+  butonPublica: {
+    paddingVertical: Spacing.three,
+    borderRadius: Spacing.three,
+    alignItems: 'center',
+  },
+  textPublica: {
+    fontSize: 18,
+    lineHeight: 24,
   },
 });

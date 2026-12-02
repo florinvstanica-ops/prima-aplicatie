@@ -32,6 +32,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Aplicația are nevoie de acces la poze ca să poți adăuga o fotografie la anunț.",
+          "cameraPermission": "Aplicația are nevoie de acces la cameră ca să poți fotografia produsul pentru anunț.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
