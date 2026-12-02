@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -13,35 +14,40 @@ type AnuntCardProps = {
 };
 
 // Afișează un singur anunț din listă: poza (sau simbolul categoriei) și detaliile.
+// La atingere deschide pagina anunțului (/anunt/<id>).
 export function AnuntCard({ anunt }: AnuntCardProps) {
   const categorie = CATEGORII.find((c) => c.id === anunt.categorie);
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <ThemedView type="backgroundSelected" style={styles.poza}>
-        {anunt.pozaUrl ? (
-          <Image source={{ uri: anunt.pozaUrl }} style={styles.imagine} contentFit="cover" />
-        ) : (
-          <ThemedText style={styles.simbol}>{categorie?.simbol}</ThemedText>
-        )}
-      </ThemedView>
+    <Link href={{ pathname: '/anunt/[id]', params: { id: anunt.id } }} asChild>
+      <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+        <ThemedView type="backgroundElement" style={styles.card}>
+          <ThemedView type="backgroundSelected" style={styles.poza}>
+            {anunt.pozaUrl ? (
+              <Image source={{ uri: anunt.pozaUrl }} style={styles.imagine} contentFit="cover" />
+            ) : (
+              <ThemedText style={styles.simbol}>{categorie?.simbol}</ThemedText>
+            )}
+          </ThemedView>
 
-      <View style={styles.detalii}>
-        <ThemedText type="smallBold" themeColor="textSecondary">
-          {anunt.tip === 'vand' ? 'VÂND' : 'CUMPĂR'}
-        </ThemedText>
-        <ThemedText type="default" numberOfLines={2}>
-          {anunt.titlu}
-        </ThemedText>
-        <ThemedText type="smallBold">{formatPret(anunt.pret, anunt.unitate)}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {anunt.localitate} · {categorie?.nume}
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {formatDataRelativa(anunt.creatLa)}
-        </ThemedText>
-      </View>
-    </ThemedView>
+          <View style={styles.detalii}>
+            <ThemedText type="smallBold" themeColor="textSecondary">
+              {anunt.tip === 'vand' ? 'VÂND' : 'CUMPĂR'}
+            </ThemedText>
+            <ThemedText type="default" numberOfLines={2}>
+              {anunt.titlu}
+            </ThemedText>
+            <ThemedText type="smallBold">{formatPret(anunt.pret, anunt.unitate)}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {anunt.localitate} · {categorie?.nume}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {formatDataRelativa(anunt.creatLa)}
+            </ThemedText>
+          </View>
+        </ThemedView>
+      </Pressable>
+    </Link>
   );
 }
 

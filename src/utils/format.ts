@@ -32,6 +32,14 @@ export function formatPret(pret: number | null, unitate: UnitatePret | null): st
   return `${formatNumar(pret)} lei / ${UNITATI[unitate]}`;
 }
 
+// „0700000001” → „0700 000 001”, ca numărul să fie ușor de citit.
+// Numerele care nu au 10 cifre (ex. fixe vechi, străine) rămân cum au fost scrise.
+export function formatTelefon(telefon: string): string {
+  const cifre = telefon.replace(/\D/g, ''); // păstrează doar cifrele
+  if (cifre.length !== 10) return telefon;
+  return `${cifre.slice(0, 4)} ${cifre.slice(4, 7)} ${cifre.slice(7)}`;
+}
+
 // Ex.: „azi”, „ieri”, „acum 3 zile”, „acum 20 de zile”, iar după o lună data exactă: „02.11.2026”.
 export function formatDataRelativa(dataIso: string): string {
   const data = new Date(dataIso);
