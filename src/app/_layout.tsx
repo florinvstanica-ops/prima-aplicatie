@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { AutentificareProvider } from '@/hooks/use-auth';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -12,12 +13,15 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="anunt/[id]" options={{ title: 'Anunț', headerBackTitle: 'Înapoi' }} />
-      </Stack>
-    </ThemeProvider>
+    // AutentificareProvider: toate ecranele pot afla cine e conectat (vezi src/hooks/use-auth.tsx).
+    <AutentificareProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <AnimatedSplashOverlay />
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="anunt/[id]" options={{ title: 'Anunț', headerBackTitle: 'Înapoi' }} />
+        </Stack>
+      </ThemeProvider>
+    </AutentificareProvider>
   );
 }

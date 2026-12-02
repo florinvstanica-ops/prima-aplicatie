@@ -1,6 +1,7 @@
 // Conexiunea aplicației la proiectul Supabase (după ghidul Expo „Using Supabase”).
 import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
 
 // Valorile vin din fișierul .env.local (vezi .env.example).
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -23,4 +24,14 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     // Pe telefon nu există o adresă web din care să citim sesiunea.
     detectSessionInUrl: false,
   },
+});
+
+// Sesiunea expiră periodic și trebuie reînnoită. O reînnoim doar cât aplicația e deschisă
+// (recomandarea din ghidul Expo pentru Supabase), ca să nu consumăm baterie în fundal.
+AppState.addEventListener('change', (stare) => {
+  if (stare === 'active') {
+    supabase.auth.startAutoRefresh();
+  } else {
+    supabase.auth.stopAutoRefresh();
+  }
 });
