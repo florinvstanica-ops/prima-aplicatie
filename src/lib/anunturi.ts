@@ -1,0 +1,71 @@
+// Citirea anunțurilor din baza de date Supabase.
+import { supabase } from '@/lib/supabase';
+import type { Anunt, CategorieId, TipAnunt, UnitatePret } from '@/types/anunt';
+
+// Un rând din tabelul `anunturi`, exact cum vine de la server (nume cu „_”).
+type RandAnunt = {
+  id: string;
+  creat_la: string;
+  tip: TipAnunt;
+  categorie: CategorieId;
+  titlu: string;
+  descriere: string;
+  pret: number | null;
+  unitate: UnitatePret | null;
+  judet: string;
+  localitate: string;
+  telefon: string;
+  poza_url: string | null;
+};
+
+const COLOANE =
+  'id, creat_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url';
+
+// Transformă un rând de la server în `Anunt`-ul folosit de aplicație (creat_la → creatLa etc.).
+function dinRand(rand: RandAnunt): Anunt {
+  return {
+    id: rand.id,
+    creatLa: rand.creat_la,
+    tip: rand.tip,
+    categorie: rand.categorie,
+    titlu: rand.titlu,
+    descriere: rand.descriere,
+    // Postgres poate trimite numerele zecimale și ca text: ne asigurăm că e număr.
+    pret: rand.pret === null ? null : Number(rand.pret),
+    unitate: rand.unitate,
+    judet: rand.judet,
+    localitate: rand.localitate,
+    telefon: rand.telefon,
+    pozaUrl: rand.poza_url,
+  };
+}
+
+// Toate anunțurile, cele mai noi primele.
+export async function incarcaAnunturi(): Promise<Anunt[]> {
+  const { data, error } = await supabase
+    .from('anunturi')
+    .select(COLOANE)
+    .order('creat_la', { ascending: false })
+    // Îi spunem lui TypeScript ce formă au rândurile primite.
+    .overrideTypes<RandAnunt[], { merge: false }>();
+
+  if (error) throw error;
+  return data.map(dinRand);
+}
+
+// Un singur anunț, după id. `null` dacă nu există.
+export async function incarcaAnunt(id: string): Promise<Anunt | null> {
+  // Codurile anunțurilor au forma „0a3da459-9dee-4ae0-bd3a-f6d760baf1d4” (UUID).
+  // Un cod cu altă formă (ex. un link vechi „/anunt/3”) sigur nu există: nu mai întrebăm serverul.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+
+  const { data, error } = await supabase
+    .from('anunturi')
+    .select(COLOANE)
+    .eq('id', id)
+    .maybeSingle() // cel mult un rând; `null` dacă nu există
+    .overrideTypes<RandAnunt | null, { merge: false }>();
+
+  if (error) throw error;
+  return data ? dinRand(data) : null;
+}

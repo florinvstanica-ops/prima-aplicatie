@@ -4,21 +4,38 @@ import { useLocalSearchParams } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CATEGORII } from '@/constants/categorii';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { ANUNTURI_DEMO } from '@/data/anunturi-demo';
+import { useAnunt } from '@/hooks/use-anunturi';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDataRelativa, formatPret, formatTelefon } from '@/utils/format';
 
-// Pagina unui anunț. Adresa e /anunt/<id>, ex. /anunt/3.
+// Pagina unui anunț. Adresa e /anunt/<id>, unde id e codul anunțului din baza de date.
 export default function AnuntScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
 
-  const anunt = ANUNTURI_DEMO.find((a) => a.id === id);
+  const { anunt, seIncarca, eroare, reincarca } = useAnunt(id);
+
+  if (seIncarca) {
+    return (
+      <ThemedView style={styles.container}>
+        <StareIncarcare tip="incarcare" mesaj="Se încarcă anunțul…" />
+      </ThemedView>
+    );
+  }
+
+  if (eroare) {
+    return (
+      <ThemedView style={styles.container}>
+        <StareIncarcare tip="eroare" mesaj={eroare} onReincarca={reincarca} />
+      </ThemedView>
+    );
+  }
 
   if (!anunt) {
     return (

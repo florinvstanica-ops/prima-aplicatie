@@ -11,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { JUDETE } from '@/constants/localitati';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { ANUNTURI_DEMO } from '@/data/anunturi-demo';
+import { useAnunturi } from '@/hooks/use-anunturi';
 import type { TipAnunt } from '@/types/anunt';
 import { FARA_FILTRE, type Filtre, filtreazaAnunturi } from '@/utils/filtre';
 import { numarCuSubstantiv } from '@/utils/format';
@@ -21,13 +21,14 @@ const JUDET = JUDETE[0];
 
 export default function CautaScreen() {
   const [filtre, setFiltre] = useState<Filtre>(FARA_FILTRE);
+  const date = useAnunturi(); // anunțurile de pe server + starea încărcării
 
   // Schimbă un singur filtru și le păstrează pe celelalte neschimbate.
   function schimba<K extends keyof Filtre>(cheie: K, valoare: Filtre[K]) {
     setFiltre({ ...filtre, [cheie]: valoare });
   }
 
-  const rezultate = filtreazaAnunturi(ANUNTURI_DEMO, filtre);
+  const rezultate = filtreazaAnunturi(date.anunturi, filtre);
   const areFiltreActive =
     filtre.tip !== null || filtre.categorie !== null || filtre.localitate !== null || filtre.text !== '';
 
@@ -65,7 +66,7 @@ export default function CautaScreen() {
 
           <View style={styles.rezumat}>
             <ThemedText type="small" themeColor="textSecondary">
-              {numarCuSubstantiv(rezultate.length, 'rezultat', 'rezultate')}
+              {date.seIncarca ? 'Se încarcă…' : numarCuSubstantiv(rezultate.length, 'rezultat', 'rezultate')}
             </ThemedText>
             {areFiltreActive && (
               <Pressable
@@ -78,7 +79,14 @@ export default function CautaScreen() {
           </View>
         </View>
 
-        <ListaAnunturi anunturi={rezultate} />
+        <ListaAnunturi
+          anunturi={rezultate}
+          seIncarca={date.seIncarca}
+          seReimprospateaza={date.seReimprospateaza}
+          eroare={date.eroare}
+          onReincarca={date.reincarca}
+          onReimprospatare={date.reimprospateaza}
+        />
       </SafeAreaView>
     </ThemedView>
   );

@@ -8,7 +8,7 @@ import { ListaAnunturi } from '@/components/lista-anunturi';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { ANUNTURI_DEMO } from '@/data/anunturi-demo';
+import { useAnunturi } from '@/hooks/use-anunturi';
 import type { CategorieId, TipAnunt } from '@/types/anunt';
 import { FARA_FILTRE, filtreazaAnunturi } from '@/utils/filtre';
 
@@ -16,7 +16,9 @@ export default function AnunturiScreen() {
   const [tip, setTip] = useState<TipAnunt>('vand');
   const [categorie, setCategorie] = useState<CategorieId | null>(null);
 
-  const anunturi = filtreazaAnunturi(ANUNTURI_DEMO, { ...FARA_FILTRE, tip, categorie });
+  const date = useAnunturi(); // anunțurile de pe server + starea încărcării
+
+  const anunturi = filtreazaAnunturi(date.anunturi, { ...FARA_FILTRE, tip, categorie });
 
   return (
     <ThemedView style={styles.container}>
@@ -34,7 +36,14 @@ export default function AnunturiScreen() {
           <CategoriiChips valoareSelectata={categorie} onSchimbare={setCategorie} />
         </View>
 
-        <ListaAnunturi anunturi={anunturi} />
+        <ListaAnunturi
+          anunturi={anunturi}
+          seIncarca={date.seIncarca}
+          seReimprospateaza={date.seReimprospateaza}
+          eroare={date.eroare}
+          onReincarca={date.reincarca}
+          onReimprospatare={date.reimprospateaza}
+        />
       </SafeAreaView>
     </ThemedView>
   );

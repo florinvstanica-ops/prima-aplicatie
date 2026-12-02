@@ -40,7 +40,8 @@
           "cameraPermission": "Aplicația are nevoie de acces la cameră ca să poți fotografia produsul pentru anunț.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
