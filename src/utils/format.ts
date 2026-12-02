@@ -4,8 +4,15 @@ import type { UnitatePret } from '@/types/anunt';
 // În română, de la 20 în sus se spune „20 DE zile”, „100 DE lei”;
 // sub 20 (și 101–119 etc.) fără „de”: „5 zile”, „115 zile”.
 function cuDe(numar: number): boolean {
+  if (numar === 0) return false; // „0 rezultate”, nu „0 de rezultate”
   const ultimeleDouaCifre = numar % 100;
   return ultimeleDouaCifre === 0 || ultimeleDouaCifre >= 20;
+}
+
+// (1, 'rezultat', 'rezultate') → „1 rezultat”; 3 → „3 rezultate”; 25 → „25 de rezultate”
+export function numarCuSubstantiv(numar: number, singular: string, plural: string): string {
+  if (numar === 1) return `1 ${singular}`;
+  return `${numar} ${cuDe(numar) ? 'de ' : ''}${plural}`;
 }
 
 // 1200 → „1.200”; 1.5 → „1,50”
@@ -36,7 +43,7 @@ export function formatDataRelativa(dataIso: string): string {
 
   if (zile <= 0) return 'azi';
   if (zile === 1) return 'ieri';
-  if (zile <= 30) return `acum ${zile} ${cuDe(zile) ? 'de ' : ''}zile`;
+  if (zile <= 30) return `acum ${numarCuSubstantiv(zile, 'zi', 'zile')}`;
 
   const zi = String(data.getDate()).padStart(2, '0');
   const luna = String(data.getMonth() + 1).padStart(2, '0');
