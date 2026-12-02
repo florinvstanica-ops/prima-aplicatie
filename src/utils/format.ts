@@ -1,0 +1,44 @@
+import { UNITATI } from '@/constants/unitati';
+import type { UnitatePret } from '@/types/anunt';
+
+// În română, de la 20 în sus se spune „20 DE zile”, „100 DE lei”;
+// sub 20 (și 101–119 etc.) fără „de”: „5 zile”, „115 zile”.
+function cuDe(numar: number): boolean {
+  const ultimeleDouaCifre = numar % 100;
+  return ultimeleDouaCifre === 0 || ultimeleDouaCifre >= 20;
+}
+
+// 1200 → „1.200”; 1.5 → „1,50”
+function formatNumar(numar: number): string {
+  const areZecimale = !Number.isInteger(numar);
+  return new Intl.NumberFormat('ro-RO', {
+    minimumFractionDigits: areZecimale ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(numar);
+}
+
+// Ex.: „1.200 lei / bucată”, „1,50 lei / kg” sau „Preț negociabil”.
+export function formatPret(pret: number | null, unitate: UnitatePret | null): string {
+  if (pret === null || unitate === null) {
+    return 'Preț negociabil';
+  }
+  return `${formatNumar(pret)} lei / ${UNITATI[unitate]}`;
+}
+
+// Ex.: „azi”, „ieri”, „acum 3 zile”, „acum 20 de zile”, iar după o lună data exactă: „02.11.2026”.
+export function formatDataRelativa(dataIso: string): string {
+  const data = new Date(dataIso);
+  const azi = new Date();
+
+  // Comparăm zilele din calendar, nu orele: ceva postat aseară la 23:00 e „ieri”, nu „azi”.
+  const inceputZi = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const zile = Math.round((inceputZi(azi) - inceputZi(data)) / (24 * 60 * 60 * 1000));
+
+  if (zile <= 0) return 'azi';
+  if (zile === 1) return 'ieri';
+  if (zile <= 30) return `acum ${zile} ${cuDe(zile) ? 'de ' : ''}zile`;
+
+  const zi = String(data.getDate()).padStart(2, '0');
+  const luna = String(data.getMonth() + 1).padStart(2, '0');
+  return `${zi}.${luna}.${data.getFullYear()}`;
+}
