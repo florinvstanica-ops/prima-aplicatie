@@ -2,6 +2,7 @@
   "expo": {
     "name": "Anunțuri agricole",
     "slug": "prima-aplicatie",
+    "owner": "florin77",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -11,6 +12,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "ro.anunturiagricole.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -46,6 +48,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a49ab819-64b0-471e-be64-f26fcc46dd6b"
+      }
     }
   }
 }
