@@ -1,6 +1,7 @@
 // Citirea anunțurilor din baza de date Supabase.
 import { supabase } from '@/lib/supabase';
 import type { Anunt, CategorieId, TipAnunt, UnitatePret } from '@/types/anunt';
+import type { AnuntNou } from '@/utils/formular-anunt';
 
 // Un rând din tabelul `anunturi`, exact cum vine de la server (nume cu „_”).
 type RandAnunt = {
@@ -68,4 +69,29 @@ export async function incarcaAnunt(id: string): Promise<Anunt | null> {
 
   if (error) throw error;
   return data ? dinRand(data) : null;
+}
+
+// Salvează un anunț nou și întoarce codul (id-ul) lui.
+// `user_id`, `id` și `creat_la` nu se trimit: le completează serverul.
+export async function publicaAnunt(anunt: AnuntNou, pozaUrl: string | null): Promise<string> {
+  const { data, error } = await supabase
+    .from('anunturi')
+    .insert({
+      tip: anunt.tip,
+      categorie: anunt.categorie,
+      titlu: anunt.titlu,
+      descriere: anunt.descriere,
+      pret: anunt.pret,
+      unitate: anunt.unitate,
+      judet: anunt.judet,
+      localitate: anunt.localitate,
+      telefon: anunt.telefon,
+      poza_url: pozaUrl,
+    })
+    .select('id') // după salvare, cere înapoi codul anunțului nou
+    .single()
+    .overrideTypes<{ id: string }, { merge: false }>();
+
+  if (error) throw error;
+  return data.id;
 }

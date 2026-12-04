@@ -1,9 +1,9 @@
+import { router } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Bifa } from '@/components/bifa';
+import { Buton } from '@/components/buton';
 import { CampFormular } from '@/components/camp-formular';
 import { CategoriiChips } from '@/components/categorii-chips';
 import { CerereCont } from '@/components/cerere-cont';
@@ -26,15 +27,15 @@ import { JUDETE } from '@/constants/localitati';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { UNITATI } from '@/constants/unitati';
 import { useAutentificare } from '@/hooks/use-auth';
-import { useTheme } from '@/hooks/use-theme';
+import { publicaAnunt } from '@/lib/anunturi';
 import type { TipAnunt, UnitatePret } from '@/types/anunt';
-import { formatPret, formatTelefon } from '@/utils/format';
 import {
   curataPret,
   FORMULAR_GOL,
   type FormularAnunt,
   valideazaFormular,
 } from '@/utils/formular-anunt';
+import { mesajEroarePublicare } from '@/utils/erori-publicare';
 
 const LUNGIME_MAX_TITLU = 80;
 const LUNGIME_MAX_DESCRIERE = 1000;
@@ -73,10 +74,11 @@ export default function AdaugaScreen() {
 }
 
 function FormularAdaugare() {
-  const theme = useTheme();
   const [formular, setFormular] = useState<FormularAnunt>(FORMULAR_GOL);
   // Erorile apar abia după prima apăsare pe „Publică”, nu cât timp omul încă scrie.
   const [aIncercatSaPublice, setAIncercatSaPublice] = useState(false);
+  // `true` cât timp anunțul se trimite la server (butonul arată o rotiță).
+  const [sePublica, setSePublica] = useState(false);
   // O „referință” la ScrollView, ca să-l putem derula sus din cod.
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -89,19 +91,25 @@ function FormularAdaugare() {
     setFormular({ ...formular, [cheie]: valoare });
   }
 
-  function publica() {
+  async function publica() {
     setAIncercatSaPublice(true);
     if (anunt === null) return; // sunt erori: le afișăm și ne oprim aici
 
-    // Deocamdată doar confirmăm. Salvarea reală vine în Etapa 8 (Supabase).
-    Alert.alert(
-      'Anunțul e gata ✅',
-      `${anunt.titlu}\n${formatPret(anunt.pret, anunt.unitate)}\n${anunt.localitate} · ${formatTelefon(anunt.telefon)}\n\n` +
-        'Îl vom putea salva după ce conectăm baza de date.',
-    );
-    setFormular(FORMULAR_GOL);
-    setAIncercatSaPublice(false);
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
+    setSePublica(true);
+    try {
+      // Pasul 8.2: deocamdată fără poză. Încărcarea pozei vine la Pasul 8.3.
+      const id = await publicaAnunt(anunt, null);
+
+      setFormular(FORMULAR_GOL);
+      setAIncercatSaPublice(false);
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+      // Deschide pagina anunțului tocmai publicat.
+      router.push({ pathname: '/anunt/[id]', params: { id } });
+    } catch (eroare) {
+      Alert.alert('Anunțul nu a fost publicat', mesajEroarePublicare(eroare));
+    } finally {
+      setSePublica(false);
+    }
   }
 
   return (
@@ -229,17 +237,7 @@ function FormularAdaugare() {
               </ThemedText>
             )}
 
-            <Pressable
-              onPress={publica}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.butonPublica,
-                { backgroundColor: theme.text, opacity: pressed ? 0.7 : 1 },
-              ]}>
-              <ThemedText type="smallBold" themeColor="background" style={styles.textPublica}>
-                Publică
-              </ThemedText>
-            </Pressable>
+            <Buton eticheta="Publică" onPress={publica} seIncarca={sePublica} />
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -278,14 +276,5 @@ const styles = StyleSheet.create({
   eroareGenerala: {
     color: '#D93025',
     textAlign: 'center',
-  },
-  butonPublica: {
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.three,
-    alignItems: 'center',
-  },
-  textPublica: {
-    fontSize: 18,
-    lineHeight: 24,
   },
 });
