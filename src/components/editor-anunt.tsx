@@ -9,7 +9,7 @@ import { Chips } from '@/components/chips';
 import { Comutator } from '@/components/comutator';
 import { InputText } from '@/components/input-text';
 import { SelectorLocalitate } from '@/components/selector-localitate';
-import { SelectorPoza } from '@/components/selector-poza';
+import { SelectorPoze } from '@/components/selector-poze';
 import { ThemedText } from '@/components/themed-text';
 import { JUDETE } from '@/constants/localitati';
 import { Spacing } from '@/constants/theme';
@@ -21,6 +21,7 @@ import {
   type AnuntNou,
   curataPret,
   type FormularAnunt,
+  MAX_POZE,
   valideazaFormular,
 } from '@/utils/formular-anunt';
 
@@ -53,12 +54,13 @@ type EditorAnuntProps = {
   decalajTastatura?: number;
   /**
    * Ce se întâmplă când datele sunt corecte și omul apasă butonul.
+   * `poze` = lista de poze din formular (noi de pe telefon și/sau deja încărcate).
    * `raporteaza` schimbă textul de pe buton (ex. „Se încarcă poza…”).
    * Dacă aruncă o eroare, formularul afișează mesajul și rămâne completat.
    */
   onTrimite: (
     anunt: AnuntNou,
-    pozaUri: string | null,
+    poze: string[],
     raporteaza: (etapa: string) => void,
   ) => Promise<void>;
 };
@@ -96,7 +98,7 @@ export function EditorAnunt({
     if (anunt === null) return; // sunt erori: le afișăm și ne oprim aici
 
     try {
-      await onTrimite(anunt, formular.pozaUri, setEtapa);
+      await onTrimite(anunt, formular.poze, setEtapa);
       if (golesteDupaSucces) {
         setFormular(valoriInitiale);
         setAIncercat(false);
@@ -124,11 +126,8 @@ export function EditorAnunt({
         keyboardDismissMode="interactive">
         {titlu && <ThemedText type="subtitle">{titlu}</ThemedText>}
 
-        <CampFormular eticheta="Poză (opțional)">
-          <SelectorPoza
-            uri={formular.pozaUri}
-            onSchimbare={(pozaUri) => schimba('pozaUri', pozaUri)}
-          />
+        <CampFormular eticheta="Poze (opțional)" info={`${formular.poze.length} / ${MAX_POZE}`}>
+          <SelectorPoze poze={formular.poze} onSchimbare={(poze) => schimba('poze', poze)} />
         </CampFormular>
 
         <CampFormular eticheta="Ce vrei să faci?">

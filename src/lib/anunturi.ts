@@ -1,5 +1,5 @@
 // Citirea anunțurilor din baza de date Supabase.
-import { stergePoza } from '@/lib/poze';
+import { stergePoze } from '@/lib/poze';
 import { supabase } from '@/lib/supabase';
 import type { Anunt, CategorieId, TipAnunt, UnitatePret } from '@/types/anunt';
 import type { AnuntNou } from '@/utils/formular-anunt';
@@ -123,7 +123,7 @@ export async function stergeAnunt(anunt: Anunt): Promise<void> {
 
   // 2. Apoi pozele. Dacă vreuna nu se șterge, anunțul e oricum șters;
   //    rămâne doar un fișier nefolosit, deci nu oprim totul pentru asta.
-  await Promise.all(anunt.poze.map((poza) => stergePoza(poza).catch(() => {})));
+  await stergePoze(anunt.poze);
 }
 
 // Salvează modificările unui anunț (doar dacă e al utilizatorului conectat — regula RLS).

@@ -11,7 +11,7 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAnunt } from '@/hooks/use-anunturi';
 import { useAutentificare } from '@/hooks/use-auth';
 import { actualizeazaAnunt } from '@/lib/anunturi';
-import { estePozaLocala, incarcaPoza, pregatestePoza, stergePoza } from '@/lib/poze';
+import { incarcaPozeleNoi, stergePoze } from '@/lib/poze';
 import { type AnuntNou, formularDinAnunt } from '@/utils/formular-anunt';
 
 // Pagina „Modifică anunțul”. Adresa e /editeaza/<id>.
@@ -51,36 +51,24 @@ export default function EditeazaScreen() {
 
   async function salveaza(
     date: AnuntNou,
-    pozaUri: string | null,
+    pozeAlese: string[],
     raporteaza: (etapa: string) => void,
   ) {
-    const pozeVechi = anuntOriginal.poze;
-    const pozeNoi: string[] = [];
-    let pozaIncarcataAcum: string | null = null;
+    // 1. Pozele noi (de pe telefon) se încarcă; cele rămase din anunț rămân cum sunt.
+    const { poze, incarcateAcum } = await incarcaPozeleNoi(pozeAlese, raporteaza);
 
-    if (pozaUri !== null && estePozaLocala(pozaUri)) {
-      // Omul a ales o poză nouă de pe telefon: o micșorăm și o încărcăm.
-      raporteaza('Se pregătește poza…');
-      const pozaMica = await pregatestePoza(pozaUri);
-      raporteaza('Se încarcă poza…');
-      pozaIncarcataAcum = await incarcaPoza(pozaMica);
-      pozeNoi.push(pozaIncarcataAcum);
-    } else if (pozaUri !== null) {
-      pozeNoi.push(pozaUri); // poza a rămas aceeași
-    }
-
+    // 2. Salvăm anunțul.
     raporteaza('Se salvează…');
     try {
-      await actualizeazaAnunt(anuntOriginal.id, date, pozeNoi);
+      await actualizeazaAnunt(anuntOriginal.id, date, poze);
     } catch (e) {
-      // Salvarea a eșuat: poza tocmai încărcată n-ar mai fi folosită de nimeni, o ștergem.
-      if (pozaIncarcataAcum) await stergePoza(pozaIncarcataAcum).catch(() => {});
+      // Salvarea a eșuat: pozele tocmai încărcate n-ar mai fi folosite de nimeni.
+      await stergePoze(incarcateAcum);
       throw e;
     }
 
-    // Pozele vechi care nu mai sunt în anunț se șterg din stocare.
-    const pozeScoase = pozeVechi.filter((poza) => !pozeNoi.includes(poza));
-    await Promise.all(pozeScoase.map((poza) => stergePoza(poza).catch(() => {})));
+    // 3. Pozele vechi pe care omul le-a scos (cu ✕) se șterg din stocare.
+    await stergePoze(anuntOriginal.poze.filter((poza) => !poze.includes(poza)));
 
     // Înapoi la pagina anunțului, care se reîncarcă singură cu datele noi.
     // Pe site, pagina poate fi deschisă direct (link sau F5), fără „înapoi”: atunci o deschidem noi.

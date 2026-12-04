@@ -76,3 +76,43 @@ export async function stergePoza(pozaUrl: string): Promise<void> {
 export function estePozaLocala(uri: string): boolean {
   return !uri.startsWith('http');
 }
+
+// Încarcă pozele noi dintr-o listă (cele de pe telefon), pe rând, și întoarce:
+// - `poze`: lista finală, în aceeași ordine, doar cu adrese web („https://…”);
+// - `incarcateAcum`: pozele urcate acum (ca să le putem șterge dacă salvarea anunțului eșuează).
+// Dacă o poză nu se poate încărca, le șterge pe cele urcate deja și aruncă eroarea mai departe.
+export async function incarcaPozeleNoi(
+  poze: string[],
+  raporteaza: (etapa: string) => void,
+): Promise<{ poze: string[]; incarcateAcum: string[] }> {
+  const totalNoi = poze.filter(estePozaLocala).length;
+  const rezultat: string[] = [];
+  const incarcateAcum: string[] = [];
+
+  try {
+    for (const poza of poze) {
+      if (!estePozaLocala(poza)) {
+        rezultat.push(poza); // deja încărcată: rămâne cum e
+        continue;
+      }
+      const nr = incarcateAcum.length + 1;
+      const cate = totalNoi > 1 ? ` ${nr} din ${totalNoi}` : '';
+      raporteaza(`Se pregătește poza${cate}…`);
+      const pozaMica = await pregatestePoza(poza);
+      raporteaza(`Se încarcă poza${cate}…`);
+      const adresa = await incarcaPoza(pozaMica);
+      incarcateAcum.push(adresa);
+      rezultat.push(adresa);
+    }
+  } catch (eroare) {
+    await stergePoze(incarcateAcum);
+    throw eroare;
+  }
+
+  return { poze: rezultat, incarcateAcum };
+}
+
+// Șterge mai multe poze; erorile sunt ignorate (în cel mai rău caz rămâne un fișier nefolosit).
+export async function stergePoze(poze: string[]): Promise<void> {
+  await Promise.all(poze.map((poza) => stergePoza(poza).catch(() => {})));
+}

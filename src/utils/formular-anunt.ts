@@ -2,8 +2,11 @@ import type { Anunt, CategorieId, TipAnunt, UnitatePret } from '@/types/anunt';
 
 // Ce completează utilizatorul în formularul „Adaugă anunț”.
 export type FormularAnunt = {
-  /** Poza aleasă (fișier de pe telefon), sau `null`. */
-  pozaUri: string | null;
+  /**
+   * Pozele anunțului, în ordine (prima e cea principală). Cel mult `MAX_POZE`.
+   * Pot fi poze noi de pe telefon („file://…”) sau poze deja încărcate („https://…”).
+   */
+  poze: string[];
   tip: TipAnunt;
   categorie: CategorieId | null;
   titlu: string;
@@ -16,8 +19,11 @@ export type FormularAnunt = {
   telefon: string;
 };
 
+// Câte poze poate avea un anunț (aceeași limită e verificată și în baza de date).
+export const MAX_POZE = 5;
+
 export const FORMULAR_GOL: FormularAnunt = {
-  pozaUri: null,
+  poze: [],
   tip: 'vand',
   categorie: null,
   titlu: '',
@@ -123,7 +129,7 @@ export function valideazaFormular(
 // Ex. preț 1.5 → „1,5” în câmpul de preț; preț `null` → „Preț negociabil” bifat.
 export function formularDinAnunt(anunt: Anunt): FormularAnunt {
   return {
-    pozaUri: anunt.poze[0] ?? null,
+    poze: anunt.poze,
     tip: anunt.tip,
     categorie: anunt.categorie,
     titlu: anunt.titlu,

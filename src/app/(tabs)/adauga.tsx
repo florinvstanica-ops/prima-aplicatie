@@ -9,7 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAutentificare } from '@/hooks/use-auth';
 import { publicaAnunt } from '@/lib/anunturi';
-import { incarcaPoza, pregatestePoza } from '@/lib/poze';
+import { incarcaPozeleNoi, stergePoze } from '@/lib/poze';
 import { type AnuntNou, FORMULAR_GOL } from '@/utils/formular-anunt';
 
 // Tab-ul Adaugă: formularul apare doar pentru utilizatorii conectați.
@@ -36,21 +36,22 @@ export default function AdaugaScreen() {
   // Ce se întâmplă la „Publică”, după ce formularul a verificat datele.
   async function publica(
     anunt: AnuntNou,
-    pozaUri: string | null,
+    pozeAlese: string[],
     raporteaza: (etapa: string) => void,
   ) {
-    // 1. Dacă există poză: o micșorăm și o încărcăm pe server.
-    const poze: string[] = [];
-    if (pozaUri) {
-      raporteaza('Se pregătește poza…');
-      const pozaMica = await pregatestePoza(pozaUri);
-      raporteaza('Se încarcă poza…');
-      poze.push(await incarcaPoza(pozaMica));
-    }
+    // 1. Pozele: le micșorăm și le încărcăm pe server, pe rând.
+    const { poze } = await incarcaPozeleNoi(pozeAlese, raporteaza);
 
     // 2. Salvăm anunțul, apoi deschidem pagina lui.
     raporteaza('Se publică…');
-    const id = await publicaAnunt(anunt, poze);
+    let id: string;
+    try {
+      id = await publicaAnunt(anunt, poze);
+    } catch (e) {
+      // Anunțul nu s-a salvat: pozele tocmai încărcate n-ar mai fi folosite de nimeni.
+      await stergePoze(poze);
+      throw e;
+    }
     router.push({ pathname: '/anunt/[id]', params: { id } });
   }
 
