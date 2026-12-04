@@ -61,7 +61,7 @@ const SECTIUNI: Sectiune[] = [
     paragrafe: [
       'Un anunț apare public 30 de zile. După ce expiră, nu mai este afișat altora, dar rămâne păstrat în contul tău, ca să-l poți reînnoi, până când îl ștergi.',
       'Poți șterge oricând un anunț din aplicație; odată cu el se șterg și pozele lui.',
-      `Contul (adresa de email) îl păstrăm până ne ceri să-l ștergem, la ${EMAIL_CONTACT}. La ștergerea contului se șterg și toate anunțurile lui.`,
+      `Contul (adresa de email) îl păstrăm până îl ștergi. Îl poți șterge oricând din aplicație sau de pe site: tab-ul Cont → „Șterge contul”. Dacă nu mai ai acces la cont, scrie-ne la ${EMAIL_CONTACT} și îl ștergem noi. La ștergerea contului se șterg definitiv și toate anunțurile și pozele lui.`,
     ],
   },
   {

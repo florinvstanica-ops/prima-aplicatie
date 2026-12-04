@@ -116,3 +116,21 @@ export async function incarcaPozeleNoi(
 export async function stergePoze(poze: string[]): Promise<void> {
   await Promise.all(poze.map((poza) => stergePoza(poza).catch(() => {})));
 }
+
+// Șterge TOATE fișierele din dosarul de poze al unui utilizator („<id-cont>/…”).
+// Folosită la ștergerea contului: prinde și pozele rămase de la încercări eșuate.
+export async function stergeToatePozeleUtilizatorului(idUtilizator: string): Promise<void> {
+  // Lista vine pe pagini (câte 100 de fișiere); ștergem pagină cu pagină până se golește.
+  // Limită de siguranță: dacă dosarul tot nu se golește (ex. serverul refuză ștergerea),
+  // ne oprim cu eroare în loc să încercăm la nesfârșit.
+  for (let pagina = 0; pagina < 50; pagina++) {
+    const { data, error } = await supabase.storage.from(BUCKET).list(idUtilizator, { limit: 100 });
+    if (error) throw error;
+    if (data.length === 0) return;
+
+    const cai = data.map((fisier) => `${idUtilizator}/${fisier.name}`);
+    const { error: eroareStergere } = await supabase.storage.from(BUCKET).remove(cai);
+    if (eroareStergere) throw eroareStergere;
+  }
+  throw new Error('Pozele nu au putut fi șterse.');
+}

@@ -1,7 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AnuntCard } from '@/components/anunt-card';
 import { Buton } from '@/components/buton';
@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useAnunturi } from '@/hooks/use-anunturi';
+import { stergeContul } from '@/lib/cont';
 import { supabase } from '@/lib/supabase';
 import { alerta } from '@/utils/alerta';
 import { numarCuSubstantiv } from '@/utils/format';
@@ -43,6 +44,43 @@ export function ContulMeu({ utilizator }: ContulMeuProps) {
       alerta('Nu am putut ieși din cont', mesajEroareAutentificare(error));
     }
     // Dacă a mers, AutentificareProvider află singur, iar ecranul revine la formularul de intrare.
+  }
+
+  const [seSterge, setSeSterge] = useState(false);
+
+  async function stergeDefinitiv() {
+    setSeSterge(true);
+    try {
+      await stergeContul();
+      // Ecranul revine singur la formularul de intrare (sesiunea s-a închis).
+      alerta('Contul a fost șters', 'Contul, anunțurile și pozele tale au fost șterse definitiv.');
+    } catch {
+      setSeSterge(false);
+      alerta(
+        'Contul nu a fost șters',
+        'Verifică conexiunea la internet și încearcă din nou. Dacă nu merge, scrie-ne (vezi Politica de confidențialitate).',
+      );
+    }
+  }
+
+  // Două confirmări, ca nimeni să nu-și șteargă contul din greșeală.
+  function confirmaStergereaContului() {
+    alerta(
+      'Ștergi contul?',
+      'Se vor șterge definitiv contul, toate anunțurile tale și pozele lor. Nu se poate anula.',
+      [
+        { text: 'Renunță', style: 'cancel' },
+        {
+          text: 'Șterge contul',
+          style: 'destructive',
+          onPress: () =>
+            alerta('Ești sigur?', 'Ultima confirmare: contul și anunțurile tale dispar pentru totdeauna.', [
+              { text: 'Renunță', style: 'cancel' },
+              { text: 'Da, șterge definitiv', style: 'destructive', onPress: stergeDefinitiv },
+            ]),
+        },
+      ],
+    );
   }
 
   function confirmaIesirea() {
@@ -103,7 +141,23 @@ export function ContulMeu({ utilizator }: ContulMeuProps) {
         onPress={confirmaIesirea}
         varianta="secundar"
         seIncarca={seIese}
+        dezactivat={seSterge}
       />
+
+      {/* Discret, la final: o acțiune rară și definitivă. */}
+      <Pressable
+        onPress={confirmaStergereaContului}
+        disabled={seSterge || seIese}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.stergeCont, { opacity: pressed ? 0.6 : 1 }]}>
+        {seSterge ? (
+          <ActivityIndicator />
+        ) : (
+          <ThemedText type="small" style={styles.textStergeCont}>
+            Șterge contul
+          </ThemedText>
+        )}
+      </Pressable>
     </View>
   );
 }
@@ -129,6 +183,14 @@ const styles = StyleSheet.create({
   },
   nota: {
     textAlign: 'center',
+  },
+  stergeCont: {
+    alignSelf: 'center',
+    padding: Spacing.two,
+  },
+  textStergeCont: {
+    color: '#D93025',
+    textDecorationLine: 'underline',
   },
   sectiune: {
     gap: Spacing.three,
