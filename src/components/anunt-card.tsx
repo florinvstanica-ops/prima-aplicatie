@@ -8,7 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { CATEGORII } from '@/constants/categorii';
 import { Spacing } from '@/constants/theme';
 import type { Anunt } from '@/types/anunt';
-import { formatDataRelativa, formatPret } from '@/utils/format';
+import { esteExpirat, formatDataRelativa, formatPret } from '@/utils/format';
 
 type AnuntCardProps = {
   anunt: Anunt;
@@ -53,6 +53,12 @@ export function AnuntCard({ anunt }: AnuntCardProps) {
             <ThemedText type="small" themeColor="textSecondary">
               {formatDataRelativa(anunt.creatLa)}
             </ThemedText>
+            {/* Apare doar la „Anunțurile mele”: în listele publice nu ajung anunțuri expirate. */}
+            {esteExpirat(anunt.expiraLa) && (
+              <ThemedText type="smallBold" style={styles.expirat}>
+                ⏰ Expirat
+              </ThemedText>
+            )}
           </View>
         </ThemedView>
       </Pressable>
@@ -93,6 +99,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 18,
+  },
+  expirat: {
+    color: '#D93025',
   },
   detalii: {
     flex: 1,

@@ -39,8 +39,8 @@ export const FORMULAR_GOL: FormularAnunt = {
 export type EroriFormular = Partial<Record<keyof FormularAnunt, string>>;
 
 /** Textul anunțului gata de salvat: tot ce are un `Anunt`, mai puțin ce adaugă serverul
- *  (id, data, proprietar) și pozele, care se încarcă separat. */
-export type AnuntNou = Omit<Anunt, 'id' | 'creatLa' | 'userId' | 'poze'>;
+ *  (id, date, proprietar) și pozele, care se încarcă separat. */
+export type AnuntNou = Omit<Anunt, 'id' | 'creatLa' | 'expiraLa' | 'userId' | 'poze'>;
 
 export const LUNGIME_MIN_TITLU = 3;
 

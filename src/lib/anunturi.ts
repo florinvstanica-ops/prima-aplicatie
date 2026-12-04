@@ -8,6 +8,7 @@ import type { AnuntNou } from '@/utils/formular-anunt';
 type RandAnunt = {
   id: string;
   creat_la: string;
+  expira_la: string;
   tip: TipAnunt;
   categorie: CategorieId;
   titlu: string;
@@ -23,13 +24,14 @@ type RandAnunt = {
 };
 
 const COLOANE =
-  'id, creat_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url, poze, user_id';
+  'id, creat_la, expira_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url, poze, user_id';
 
 // Transformă un rând de la server în `Anunt`-ul folosit de aplicație (creat_la → creatLa etc.).
 function dinRand(rand: RandAnunt): Anunt {
   return {
     id: rand.id,
     creatLa: rand.creat_la,
+    expiraLa: rand.expira_la,
     tip: rand.tip,
     categorie: rand.categorie,
     titlu: rand.titlu,
@@ -46,11 +48,15 @@ function dinRand(rand: RandAnunt): Anunt {
   };
 }
 
-// Toate anunțurile, cele mai noi primele. Cu `idUtilizator`: doar anunțurile acelui cont.
+// Anunțurile valabile (neexpirate), cele mai noi primele.
+// Cu `idUtilizator`: TOATE anunțurile acelui cont, inclusiv cele expirate (pentru „Anunțurile mele”).
 export async function incarcaAnunturi(idUtilizator?: string): Promise<Anunt[]> {
   let cerere = supabase.from('anunturi').select(COLOANE);
   if (idUtilizator) {
     cerere = cerere.eq('user_id', idUtilizator);
+  } else {
+    // `gt` = „greater than”: doar cele care expiră DUPĂ momentul de acum.
+    cerere = cerere.gt('expira_la', new Date().toISOString());
   }
   const { data, error } = await cerere
     .order('creat_la', { ascending: false })
@@ -155,4 +161,15 @@ export async function actualizeazaAnunt(
   if (data.length === 0) {
     throw new Error('Anunțul nu a fost modificat (poate nu e al tău sau a fost șters).');
   }
+}
+
+// Mai dă unui anunț propriu încă 30 de zile. Verificarea „e al tău?” o face funcția din
+// baza de date (vezi supabase/06-expirare-anunturi.sql). Întoarce noua dată de expirare.
+export async function reinnoiesteAnunt(id: string): Promise<string> {
+  const { data, error } = await supabase.rpc('reinnoieste_anunt', { id_anunt: id });
+  if (error) throw error;
+  if (!data) {
+    throw new Error('Anunțul nu a fost reînnoit (poate nu e al tău sau a fost șters).');
+  }
+  return data as string;
 }

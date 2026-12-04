@@ -23,6 +23,8 @@ export type Anunt = {
   poze: string[];
   /** Data publicării, ca text în format ISO (ex. "2026-12-02T10:30:00.000Z"). */
   creatLa: string;
+  /** Până când e valabil anunțul (ISO). După această dată nu mai apare în liste. */
+  expiraLa: string;
   /** Contul care a publicat anunțul. `null` la anunțurile de probă. */
   userId: string | null;
 };

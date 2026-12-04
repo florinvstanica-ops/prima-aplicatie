@@ -16,9 +16,17 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAnunt } from '@/hooks/use-anunturi';
 import { useAutentificare } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
-import { stergeAnunt } from '@/lib/anunturi';
+import { reinnoiesteAnunt, stergeAnunt } from '@/lib/anunturi';
 import { alerta } from '@/utils/alerta';
-import { formatDataRelativa, formatPret, formatTelefon, textPartajare } from '@/utils/format';
+import {
+  esteExpirat,
+  formatDataRelativa,
+  formatPret,
+  formatTelefon,
+  textExpirare,
+  textPartajare,
+  zilePanaLaExpirare,
+} from '@/utils/format';
 import { partajeaza } from '@/utils/partajare';
 
 // Pagina unui anunț. Adresa e /anunt/<id>, unde id e codul anunțului din baza de date.
@@ -31,6 +39,8 @@ export default function AnuntScreen() {
   const { sesiune } = useAutentificare();
   // `true` cât timp anunțul se șterge. (Hook-urile stau înaintea oricărui `return`.)
   const [seSterge, setSeSterge] = useState(false);
+  // `true` cât timp anunțul se reînnoiește.
+  const [seReinnoieste, setSeReinnoieste] = useState(false);
 
   if (seIncarca) {
     return (
@@ -59,6 +69,33 @@ export default function AnuntScreen() {
   const categorie = CATEGORII.find((c) => c.id === anunt.categorie);
   // E anunțul utilizatorului conectat? (Doar pentru ce afișăm; siguranța reală e pe server, prin RLS.)
   const esteAlMeu = anunt.userId !== null && anunt.userId === sesiune?.user.id;
+  const expirat = esteExpirat(anunt.expiraLa);
+
+  // Un anunț expirat îl vede doar proprietarul (ca să-l poată reînnoi).
+  // Ceilalți, ajunși aici de pe un link vechi, află doar că nu mai e valabil.
+  if (expirat && !esteAlMeu) {
+    return (
+      <ThemedView style={styles.negasit}>
+        <ThemedText themeColor="textSecondary">Anunțul a expirat.</ThemedText>
+      </ThemedView>
+    );
+  }
+
+  // Butonul „Reînnoiește” apare cu o săptămână înainte de expirare (sau după).
+  const poateReinnoi = esteAlMeu && (expirat || zilePanaLaExpirare(anunt.expiraLa) <= 7);
+
+  async function reinnoieste() {
+    if (!anunt) return;
+    setSeReinnoieste(true);
+    try {
+      await reinnoiesteAnunt(anunt.id);
+      reincarca(); // citim din nou anunțul, cu noua dată de expirare
+    } catch {
+      alerta('Anunțul nu a fost reînnoit', 'Verifică conexiunea la internet și încearcă din nou.');
+    } finally {
+      setSeReinnoieste(false);
+    }
+  }
 
   async function sterge() {
     if (!anunt) return;
@@ -139,6 +176,29 @@ export default function AnuntScreen() {
         {esteAlMeu && (
           <ThemedView type="backgroundSelected" style={styles.alMeu}>
             <ThemedText type="smallBold">📌 Anunțul tău</ThemedText>
+          </ThemedView>
+        )}
+
+        {/* Doar proprietarul vede cât mai e valabil anunțul. */}
+        {esteAlMeu && (
+          <ThemedView type="backgroundElement" style={styles.expirare}>
+            <ThemedText type="smallBold" style={expirat ? styles.textExpirat : undefined}>
+              {expirat ? '⏰ ' : '⏳ '}
+              {textExpirare(anunt.expiraLa)}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {expirat
+                ? 'Nu mai apare în liste. Reînnoiește-l ca să fie din nou văzut.'
+                : 'Anunțurile sunt valabile 30 de zile. Le poți reînnoi oricând în ultima săptămână.'}
+            </ThemedText>
+            {poateReinnoi && (
+              <Buton
+                eticheta="🔄 Reînnoiește (încă 30 de zile)"
+                onPress={reinnoieste}
+                seIncarca={seReinnoieste}
+                textIncarcare="Se reînnoiește…"
+              />
+            )}
           </ThemedView>
         )}
 
@@ -244,6 +304,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.one,
     borderRadius: Spacing.three,
+  },
+  expirare: {
+    gap: Spacing.two,
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
+  },
+  textExpirat: {
+    color: '#D93025',
   },
   separator: {
     height: StyleSheet.hairlineWidth,

@@ -77,3 +77,23 @@ export function textPartajare(anunt: Anunt, adresaSite: string): string {
     `Vezi anunțul: ${adresaSite}/anunt/${anunt.id}`,
   ].join('\n');
 }
+
+// Câte zile întregi mai are un anunț până expiră (0 sau mai puțin = a expirat).
+// Ex.: expiră peste 2 zile și 3 ore → 3 (rotunjim în sus: „mai are 3 zile”).
+export function zilePanaLaExpirare(expiraLa: string): number {
+  const ms = new Date(expiraLa).getTime() - Date.now();
+  return Math.ceil(ms / (24 * 60 * 60 * 1000));
+}
+
+export function esteExpirat(expiraLa: string): boolean {
+  return new Date(expiraLa).getTime() <= Date.now();
+}
+
+// „Expiră în mai puțin de o zi”, „Expiră mâine”, „Expiră în 12 zile”, „Expirat”.
+export function textExpirare(expiraLa: string): string {
+  if (esteExpirat(expiraLa)) return 'Expirat';
+  const zile = zilePanaLaExpirare(expiraLa);
+  if (zile <= 1) return 'Expiră în mai puțin de o zi';
+  if (zile === 2) return 'Expiră mâine';
+  return `Expiră în ${numarCuSubstantiv(zile, 'zi', 'zile')}`;
+}
