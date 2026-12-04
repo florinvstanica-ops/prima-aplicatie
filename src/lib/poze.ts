@@ -65,3 +65,9 @@ export async function stergePoza(pozaUrl: string): Promise<void> {
   const { error } = await supabase.storage.from(BUCKET).remove([cale]);
   if (error) throw error;
 }
+
+// O poză abia aleasă de pe telefon are o adresă locală („file://…”);
+// una deja încărcată are o adresă web („https://…”).
+export function estePozaLocala(uri: string): boolean {
+  return !uri.startsWith('http');
+}

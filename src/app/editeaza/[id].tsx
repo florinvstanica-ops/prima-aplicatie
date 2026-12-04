@@ -1,0 +1,119 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { EditorAnunt } from '@/components/editor-anunt';
+import { StareIncarcare } from '@/components/stare-incarcare';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useAnunt } from '@/hooks/use-anunturi';
+import { useAutentificare } from '@/hooks/use-auth';
+import { actualizeazaAnunt } from '@/lib/anunturi';
+import { estePozaLocala, incarcaPoza, pregatestePoza, stergePoza } from '@/lib/poze';
+import { type AnuntNou, formularDinAnunt } from '@/utils/formular-anunt';
+
+// Pagina „Modifică anunțul”. Adresa e /editeaza/<id>.
+export default function EditeazaScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { anunt, seIncarca, eroare, reincarca } = useAnunt(id);
+  const { sesiune } = useAutentificare();
+  const insets = useSafeAreaInsets();
+  const inaltimeBaraSus = useHeaderHeight();
+
+  if (seIncarca) {
+    return (
+      <ThemedView style={styles.container}>
+        <StareIncarcare tip="incarcare" mesaj="Se încarcă anunțul…" />
+      </ThemedView>
+    );
+  }
+
+  if (eroare) {
+    return (
+      <ThemedView style={styles.container}>
+        <StareIncarcare tip="eroare" mesaj={eroare} onReincarca={reincarca} />
+      </ThemedView>
+    );
+  }
+
+  // Doar proprietarul ajunge aici din aplicație; verificăm totuși, iar serverul verifică oricum (RLS).
+  if (!anunt || anunt.userId === null || anunt.userId !== sesiune?.user.id) {
+    return (
+      <ThemedView style={[styles.container, styles.centru]}>
+        <ThemedText themeColor="textSecondary">Nu poți modifica acest anunț.</ThemedText>
+      </ThemedView>
+    );
+  }
+
+  const anuntOriginal = anunt;
+
+  async function salveaza(
+    date: AnuntNou,
+    pozaUri: string | null,
+    raporteaza: (etapa: string) => void,
+  ) {
+    const pozaVeche = anuntOriginal.pozaUrl;
+    let pozaNoua: string | null = pozaVeche; // implicit: poza rămâne aceeași
+    let pozaIncarcataAcum: string | null = null;
+
+    if (pozaUri === null) {
+      pozaNoua = null; // omul a șters poza
+    } else if (estePozaLocala(pozaUri)) {
+      // Omul a ales o poză nouă de pe telefon: o micșorăm și o încărcăm.
+      raporteaza('Se pregătește poza…');
+      const pozaMica = await pregatestePoza(pozaUri);
+      raporteaza('Se încarcă poza…');
+      pozaNoua = await incarcaPoza(pozaMica);
+      pozaIncarcataAcum = pozaNoua;
+    }
+
+    raporteaza('Se salvează…');
+    try {
+      await actualizeazaAnunt(anuntOriginal.id, date, pozaNoua);
+    } catch (e) {
+      // Salvarea a eșuat: poza tocmai încărcată n-ar mai fi folosită de nimeni, o ștergem.
+      if (pozaIncarcataAcum) await stergePoza(pozaIncarcataAcum).catch(() => {});
+      throw e;
+    }
+
+    // Dacă poza s-a schimbat sau a fost scoasă, ștergem poza veche din stocare.
+    if (pozaVeche && pozaVeche !== pozaNoua) {
+      await stergePoza(pozaVeche).catch(() => {});
+    }
+
+    // Înapoi la pagina anunțului, care se reîncarcă singură cu datele noi.
+    router.back();
+  }
+
+  return (
+    <ThemedView style={styles.container}>
+      <View style={styles.continut}>
+        <EditorAnunt
+          valoriInitiale={formularDinAnunt(anunt)}
+          etichetaButon="Salvează modificările"
+          titluEroare="Modificările nu au fost salvate"
+          spatiuJos={insets.bottom + Spacing.four}
+          decalajTastatura={inaltimeBaraSus}
+          onTrimite={salveaza}
+        />
+      </View>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  centru: {
+    justifyContent: 'center',
+  },
+  continut: {
+    flex: 1,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+  },
+});

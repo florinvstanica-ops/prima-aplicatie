@@ -100,6 +100,18 @@ export function useAnunt(id: string) {
     };
   }, [id, incercare]);
 
+  // La revenirea pe pagină (ex. după „Modifică”), reîncărcăm anunțul în fundal.
+  const primaAfisare = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (primaAfisare.current) {
+        primaAfisare.current = false;
+        return;
+      }
+      setIncercare((n) => n + 1);
+    }, []),
+  );
+
   function reincarca() {
     setSeIncarca(true);
     setEroare(null);

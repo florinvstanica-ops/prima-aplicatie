@@ -20,6 +20,10 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="anunt/[id]" options={{ title: 'Anunț', headerBackTitle: 'Înapoi' }} />
+          <Stack.Screen
+            name="editeaza/[id]"
+            options={{ title: 'Modifică anunțul', headerBackTitle: 'Înapoi' }}
+          />
         </Stack>
       </ThemeProvider>
     </AutentificareProvider>

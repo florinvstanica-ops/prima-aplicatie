@@ -136,13 +136,22 @@ export default function AnuntScreen() {
         {esteAlMeu ? (
           // Pentru proprietar: acțiuni pe anunț, în loc de „Sună” (n-are sens să-ți suni numărul).
           <View style={styles.actiuni}>
-            <Buton
-              eticheta="🗑 Șterge anunțul"
-              onPress={confirmaStergerea}
-              varianta="secundar"
-              seIncarca={seSterge}
-              textIncarcare="Se șterge…"
-            />
+            <View style={styles.actiune}>
+              <Buton
+                eticheta="✏️ Modifică"
+                onPress={() => router.push({ pathname: '/editeaza/[id]', params: { id: anunt.id } })}
+                dezactivat={seSterge}
+              />
+            </View>
+            <View style={styles.actiune}>
+              <Buton
+                eticheta="🗑 Șterge"
+                onPress={confirmaStergerea}
+                varianta="secundar"
+                seIncarca={seSterge}
+                textIncarcare="Se șterge…"
+              />
+            </View>
           </View>
         ) : (
           <Pressable
@@ -221,6 +230,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  actiune: {
+    flex: 1,
   },
   baraJos: {
     paddingTop: Spacing.three,

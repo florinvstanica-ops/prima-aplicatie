@@ -123,3 +123,33 @@ export async function stergeAnunt(anunt: Anunt): Promise<void> {
     await stergePoza(anunt.pozaUrl).catch(() => {});
   }
 }
+
+// Salvează modificările unui anunț (doar dacă e al utilizatorului conectat — regula RLS).
+export async function actualizeazaAnunt(
+  id: string,
+  anunt: AnuntNou,
+  pozaUrl: string | null,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from('anunturi')
+    .update({
+      tip: anunt.tip,
+      categorie: anunt.categorie,
+      titlu: anunt.titlu,
+      descriere: anunt.descriere,
+      pret: anunt.pret,
+      unitate: anunt.unitate,
+      judet: anunt.judet,
+      localitate: anunt.localitate,
+      telefon: anunt.telefon,
+      poza_url: pozaUrl,
+    })
+    .eq('id', id)
+    .select('id') // ca la ștergere: dacă RLS nu permite, serverul pur și simplu nu modifică nimic
+    .overrideTypes<{ id: string }[], { merge: false }>();
+
+  if (error) throw error;
+  if (data.length === 0) {
+    throw new Error('Anunțul nu a fost modificat (poate nu e al tău sau a fost șters).');
+  }
+}

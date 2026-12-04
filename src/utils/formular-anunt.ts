@@ -118,3 +118,20 @@ export function valideazaFormular(
     },
   };
 }
+
+// Completează formularul cu datele unui anunț existent (pentru „Modifică”).
+// Ex. preț 1.5 → „1,5” în câmpul de preț; preț `null` → „Preț negociabil” bifat.
+export function formularDinAnunt(anunt: Anunt): FormularAnunt {
+  return {
+    pozaUri: anunt.pozaUrl,
+    tip: anunt.tip,
+    categorie: anunt.categorie,
+    titlu: anunt.titlu,
+    descriere: anunt.descriere,
+    pretText: anunt.pret === null ? '' : String(anunt.pret).replace('.', ','),
+    unitate: anunt.unitate,
+    negociabil: anunt.pret === null,
+    localitate: anunt.localitate,
+    telefon: anunt.telefon,
+  };
+}
