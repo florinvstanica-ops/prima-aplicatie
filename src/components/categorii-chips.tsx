@@ -1,4 +1,5 @@
 import { Chips, type OptiuneChip } from '@/components/chips';
+import { SimbolCategorie } from '@/components/simbol-categorie';
 import { CATEGORII } from '@/constants/categorii';
 import type { CategorieId } from '@/types/anunt';
 
@@ -18,7 +19,11 @@ export function CategoriiChips({
 }: CategoriiChipsProps) {
   const optiuni: OptiuneChip<CategorieId | null>[] = [
     ...(faraOptiuneaToate ? [] : [{ valoare: null, eticheta: 'Toate' }]),
-    ...CATEGORII.map((c) => ({ valoare: c.id, eticheta: `${c.simbol} ${c.nume}` })),
+    ...CATEGORII.map((c) => ({
+      valoare: c.id,
+      eticheta: c.nume,
+      simbol: <SimbolCategorie categorie={c} marime={14} />,
+    })),
   ];
 
   return <Chips optiuni={optiuni} valoareSelectata={valoareSelectata} onSchimbare={onSchimbare} />;

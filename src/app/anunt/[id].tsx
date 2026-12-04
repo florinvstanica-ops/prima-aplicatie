@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Buton } from '@/components/buton';
 import { GaleriePoze } from '@/components/galerie-poze';
+import { SimbolCategorie } from '@/components/simbol-categorie';
 import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -131,7 +132,7 @@ export default function AnuntScreen() {
         ) : (
           // Fără poze: simbolul categoriei, mare.
           <ThemedView type="backgroundElement" style={styles.poza}>
-            <ThemedText style={styles.simbol}>{categorie?.simbol}</ThemedText>
+            <SimbolCategorie categorie={categorie} marime={96} />
           </ThemedView>
         )}
 
@@ -224,10 +225,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  simbol: {
-    fontSize: 96,
-    lineHeight: 112,
   },
   detalii: {
     gap: Spacing.one,

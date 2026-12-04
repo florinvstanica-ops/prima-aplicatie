@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { SimbolCategorie } from '@/components/simbol-categorie';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CATEGORII } from '@/constants/categorii';
@@ -26,7 +27,7 @@ export function AnuntCard({ anunt }: AnuntCardProps) {
             {anunt.poze.length > 0 ? (
               <Image source={{ uri: anunt.poze[0] }} style={styles.imagine} contentFit="cover" />
             ) : (
-              <ThemedText style={styles.simbol}>{categorie?.simbol}</ThemedText>
+              <SimbolCategorie categorie={categorie} marime={40} />
             )}
             {/* Mai multe poze: un semn mic în colț, ex. „📷 3”. */}
             {anunt.poze.length > 1 && (
@@ -92,10 +93,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 18,
-  },
-  simbol: {
-    fontSize: 40,
-    lineHeight: 48,
   },
   detalii: {
     flex: 1,

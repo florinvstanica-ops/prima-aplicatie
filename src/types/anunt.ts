@@ -2,7 +2,7 @@
 
 export type TipAnunt = 'vand' | 'cumpar';
 
-export type CategorieId = 'animale' | 'pasari' | 'cereale' | 'legume' | 'fructe';
+export type CategorieId = 'animale' | 'pasari' | 'cereale' | 'nutret' | 'legume' | 'fructe';
 
 export type UnitatePret = 'buc' | 'kg' | 'tona' | 'sac' | 'lada' | 'litru';
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -7,6 +8,8 @@ import { useTheme } from '@/hooks/use-theme';
 export type OptiuneChip<T> = {
   valoare: T;
   eticheta: string;
+  /** Opțional: un mic simbol afișat înaintea textului (ex. simbolul unei categorii). */
+  simbol?: ReactNode;
 };
 
 type ChipsProps<T> = {
@@ -29,6 +32,7 @@ export function Chips<T>({ optiuni, valoareSelectata, onSchimbare }: ChipsProps<
         <Chip
           key={optiune.eticheta}
           eticheta={optiune.eticheta}
+          simbol={optiune.simbol}
           selectat={optiune.valoare === valoareSelectata}
           onPress={() => onSchimbare(optiune.valoare)}
         />
@@ -39,12 +43,13 @@ export function Chips<T>({ optiuni, valoareSelectata, onSchimbare }: ChipsProps<
 
 type ChipProps = {
   eticheta: string;
+  simbol?: ReactNode;
   selectat: boolean;
   onPress: () => void;
 };
 
 // Un singur buton rotunjit. Cel selectat are culorile inversate, ca să iasă în evidență.
-function Chip({ eticheta, selectat, onPress }: ChipProps) {
+function Chip({ eticheta, simbol, selectat, onPress }: ChipProps) {
   const theme = useTheme();
 
   return (
@@ -59,6 +64,7 @@ function Chip({ eticheta, selectat, onPress }: ChipProps) {
           opacity: pressed ? 0.7 : 1,
         },
       ]}>
+      {simbol}
       <ThemedText type="small" themeColor={selectat ? 'background' : 'text'}>
         {eticheta}
       </ThemedText>
@@ -77,6 +83,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: Spacing.five,
