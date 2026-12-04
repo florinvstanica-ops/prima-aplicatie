@@ -13,16 +13,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bifa } from '@/components/bifa';
 import { CampFormular } from '@/components/camp-formular';
 import { CategoriiChips } from '@/components/categorii-chips';
+import { CerereCont } from '@/components/cerere-cont';
 import { Chips } from '@/components/chips';
 import { Comutator } from '@/components/comutator';
 import { InputText } from '@/components/input-text';
 import { SelectorLocalitate } from '@/components/selector-localitate';
 import { SelectorPoza } from '@/components/selector-poza';
+import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { JUDETE } from '@/constants/localitati';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { UNITATI } from '@/constants/unitati';
+import { useAutentificare } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import type { TipAnunt, UnitatePret } from '@/types/anunt';
 import { formatPret, formatTelefon } from '@/utils/format';
@@ -45,7 +48,31 @@ const OPTIUNI_UNITATE = (Object.keys(UNITATI) as UnitatePret[]).map((u) => ({
   eticheta: UNITATI[u],
 }));
 
+// Tab-ul Adaugă: formularul apare doar pentru utilizatorii conectați.
 export default function AdaugaScreen() {
+  const { sesiune, seIncarca } = useAutentificare();
+
+  if (seIncarca) {
+    return (
+      <ThemedView style={styles.container}>
+        <StareIncarcare tip="incarcare" mesaj="Se verifică contul…" />
+      </ThemedView>
+    );
+  }
+
+  if (!sesiune) {
+    return (
+      <CerereCont
+        titlu="Adaugă anunț"
+        mesaj="Ca să publici un anunț, intră în cont cu adresa ta de email. Durează un minut."
+      />
+    );
+  }
+
+  return <FormularAdaugare />;
+}
+
+function FormularAdaugare() {
   const theme = useTheme();
   const [formular, setFormular] = useState<FormularAnunt>(FORMULAR_GOL);
   // Erorile apar abia după prima apăsare pe „Publică”, nu cât timp omul încă scrie.

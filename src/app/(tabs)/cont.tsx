@@ -2,6 +2,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AutentificareEmail } from '@/components/autentificare-email';
+import { ContulMeu } from '@/components/contul-meu';
 import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -24,10 +25,7 @@ export default function ContScreen() {
             {seIncarca ? (
               <StareIncarcare tip="incarcare" mesaj="Se verifică contul…" />
             ) : sesiune ? (
-              // Temporar (Pasul 7.2): doar confirmăm intrarea. „Contul meu” complet vine la 7.3.
-              <ThemedText>
-                Ești conectat ca <ThemedText type="smallBold">{sesiune.user.email}</ThemedText>.
-              </ThemedText>
+              <ContulMeu utilizator={sesiune.user} />
             ) : (
               <AutentificareEmail />
             )}
