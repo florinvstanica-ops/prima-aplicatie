@@ -28,6 +28,7 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { UNITATI } from '@/constants/unitati';
 import { useAutentificare } from '@/hooks/use-auth';
 import { publicaAnunt } from '@/lib/anunturi';
+import { incarcaPoza, pregatestePoza } from '@/lib/poze';
 import type { TipAnunt, UnitatePret } from '@/types/anunt';
 import {
   curataPret,
@@ -77,8 +78,8 @@ function FormularAdaugare() {
   const [formular, setFormular] = useState<FormularAnunt>(FORMULAR_GOL);
   // Erorile apar abia după prima apăsare pe „Publică”, nu cât timp omul încă scrie.
   const [aIncercatSaPublice, setAIncercatSaPublice] = useState(false);
-  // `true` cât timp anunțul se trimite la server (butonul arată o rotiță).
-  const [sePublica, setSePublica] = useState(false);
+  // Ce se întâmplă acum la publicare (afișat pe buton), sau `null` dacă nu se publică.
+  const [etapaPublicare, setEtapaPublicare] = useState<string | null>(null);
   // O „referință” la ScrollView, ca să-l putem derula sus din cod.
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -95,10 +96,19 @@ function FormularAdaugare() {
     setAIncercatSaPublice(true);
     if (anunt === null) return; // sunt erori: le afișăm și ne oprim aici
 
-    setSePublica(true);
     try {
-      // Pasul 8.2: deocamdată fără poză. Încărcarea pozei vine la Pasul 8.3.
-      const id = await publicaAnunt(anunt, null);
+      // 1. Dacă există poză: o micșorăm și o încărcăm pe server.
+      let pozaUrl: string | null = null;
+      if (formular.pozaUri) {
+        setEtapaPublicare('Se pregătește poza…');
+        const pozaMica = await pregatestePoza(formular.pozaUri);
+        setEtapaPublicare('Se încarcă poza…');
+        pozaUrl = await incarcaPoza(pozaMica);
+      }
+
+      // 2. Salvăm anunțul, cu adresa pozei (sau fără).
+      setEtapaPublicare('Se publică…');
+      const id = await publicaAnunt(anunt, pozaUrl);
 
       setFormular(FORMULAR_GOL);
       setAIncercatSaPublice(false);
@@ -108,7 +118,7 @@ function FormularAdaugare() {
     } catch (eroare) {
       Alert.alert('Anunțul nu a fost publicat', mesajEroarePublicare(eroare));
     } finally {
-      setSePublica(false);
+      setEtapaPublicare(null);
     }
   }
 
@@ -237,7 +247,12 @@ function FormularAdaugare() {
               </ThemedText>
             )}
 
-            <Buton eticheta="Publică" onPress={publica} seIncarca={sePublica} />
+            <Buton
+              eticheta="Publică"
+              onPress={publica}
+              seIncarca={etapaPublicare !== null}
+              textIncarcare={etapaPublicare ?? undefined}
+            />
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -11,6 +11,8 @@ type ButonProps = {
   varianta?: 'principal' | 'secundar';
   /** Cât timp e `true`, butonul arată o rotiță și nu mai poate fi apăsat. */
   seIncarca?: boolean;
+  /** Text opțional afișat lângă rotiță, ex. „Se încarcă poza…”. */
+  textIncarcare?: string;
   dezactivat?: boolean;
 };
 
@@ -19,6 +21,7 @@ export function Buton({
   onPress,
   varianta = 'principal',
   seIncarca = false,
+  textIncarcare,
   dezactivat = false,
 }: ButonProps) {
   const theme = useTheme();
@@ -39,7 +42,14 @@ export function Buton({
         },
       ]}>
       {seIncarca ? (
-        <ActivityIndicator color={principal ? theme.background : theme.text} />
+        <View style={styles.rand}>
+          <ActivityIndicator color={principal ? theme.background : theme.text} />
+          {textIncarcare && (
+            <ThemedText type="smallBold" themeColor={principal ? 'background' : 'text'}>
+              {textIncarcare}
+            </ThemedText>
+          )}
+        </View>
       ) : (
         <ThemedText type="smallBold" themeColor={principal ? 'background' : 'text'} style={styles.text}>
           {eticheta}
@@ -60,5 +70,10 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 17,
     lineHeight: 22,
+  },
+  rand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
   },
 });

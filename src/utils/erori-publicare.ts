@@ -10,6 +10,14 @@ export function mesajEroarePublicare(eroare: unknown): string {
     // O regulă de corectitudine din baza de date n-a fost respectată.
     return 'Unele date nu sunt valide. Verifică formularul și încearcă din nou.';
   }
+  // Erori de la încărcarea pozei (Supabase Storage).
+  const stare = (eroare as { statusCode?: string } | null)?.statusCode;
+  if (stare === '413') {
+    return 'Poza e prea mare. Alege altă poză.';
+  }
+  if (stare === '415') {
+    return 'Formatul pozei nu e acceptat. Folosește o poză JPEG sau PNG.';
+  }
   if (cod === 'PGRST301' || cod === 'PGRST303') {
     return 'Sesiunea a expirat. Ieși din cont și intră din nou.';
   }

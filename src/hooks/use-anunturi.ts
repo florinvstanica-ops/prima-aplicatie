@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { incarcaAnunt, incarcaAnunturi } from '@/lib/anunturi';
 import type { Anunt } from '@/types/anunt';
@@ -38,6 +39,19 @@ export function useAnunturi() {
       anulat = true;
     };
   }, [incercare]);
+
+  // Când revii pe ecran (ex. după ce ai publicat un anunț), reîncărcăm lista în fundal,
+  // fără rotiță. Prima dată nu, pentru că efectul de mai sus tocmai a încărcat-o.
+  const primaAfisare = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (primaAfisare.current) {
+        primaAfisare.current = false;
+        return;
+      }
+      setIncercare((n) => n + 1);
+    }, []),
+  );
 
   // „Încearcă din nou”, după o eroare.
   function reincarca() {
