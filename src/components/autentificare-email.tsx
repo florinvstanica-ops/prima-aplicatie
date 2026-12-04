@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -101,6 +102,13 @@ export function AutentificareEmail() {
           />
         </CampFormular>
         <Buton eticheta="Trimite codul" onPress={trimiteCod} seIncarca={seTrimite} />
+        <ThemedText type="small" themeColor="textSecondary" style={styles.acord}>
+          Intrând în cont, ești de acord cu{' '}
+          <Link href="/confidentialitate" style={styles.subliniat}>
+            politica de confidențialitate
+          </Link>
+          .
+        </ThemedText>
       </View>
     );
   }
@@ -146,6 +154,12 @@ export function AutentificareEmail() {
 }
 
 const styles = StyleSheet.create({
+  acord: {
+    textAlign: 'center',
+  },
+  subliniat: {
+    textDecorationLine: 'underline',
+  },
   container: {
     gap: Spacing.three,
   },

@@ -1,4 +1,5 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AutentificareEmail } from '@/components/autentificare-email';
@@ -29,6 +30,15 @@ export default function ContScreen() {
             ) : (
               <AutentificareEmail />
             )}
+
+            {/* Vizibil mereu, cu sau fără cont. */}
+            <Link href="/confidentialitate" asChild>
+              <Pressable accessibilityRole="link" style={styles.linkConfidentialitate}>
+                <ThemedText type="small" themeColor="textSecondary" style={styles.subliniat}>
+                  Politica de confidențialitate
+                </ThemedText>
+              </Pressable>
+            </Link>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -48,6 +58,13 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  linkConfidentialitate: {
+    alignSelf: 'center',
+    padding: Spacing.two,
+  },
+  subliniat: {
+    textDecorationLine: 'underline',
   },
   continut: {
     gap: Spacing.four,

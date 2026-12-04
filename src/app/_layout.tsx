@@ -25,6 +25,10 @@ export default function RootLayout() {
             name="editeaza/[id]"
             options={{ title: 'Modifică anunțul', headerBackTitle: 'Înapoi' }}
           />
+          <Stack.Screen
+            name="confidentialitate"
+            options={{ title: 'Confidențialitate', headerBackTitle: 'Înapoi' }}
+          />
         </Stack>
         {/* Ferestrele de mesaj și confirmare ale aplicației, deasupra tuturor ecranelor. */}
         <FereastraDialog />
