@@ -54,34 +54,33 @@ export default function EditeazaScreen() {
     pozaUri: string | null,
     raporteaza: (etapa: string) => void,
   ) {
-    const pozaVeche = anuntOriginal.pozaUrl;
-    let pozaNoua: string | null = pozaVeche; // implicit: poza rămâne aceeași
+    const pozeVechi = anuntOriginal.poze;
+    const pozeNoi: string[] = [];
     let pozaIncarcataAcum: string | null = null;
 
-    if (pozaUri === null) {
-      pozaNoua = null; // omul a șters poza
-    } else if (estePozaLocala(pozaUri)) {
+    if (pozaUri !== null && estePozaLocala(pozaUri)) {
       // Omul a ales o poză nouă de pe telefon: o micșorăm și o încărcăm.
       raporteaza('Se pregătește poza…');
       const pozaMica = await pregatestePoza(pozaUri);
       raporteaza('Se încarcă poza…');
-      pozaNoua = await incarcaPoza(pozaMica);
-      pozaIncarcataAcum = pozaNoua;
+      pozaIncarcataAcum = await incarcaPoza(pozaMica);
+      pozeNoi.push(pozaIncarcataAcum);
+    } else if (pozaUri !== null) {
+      pozeNoi.push(pozaUri); // poza a rămas aceeași
     }
 
     raporteaza('Se salvează…');
     try {
-      await actualizeazaAnunt(anuntOriginal.id, date, pozaNoua);
+      await actualizeazaAnunt(anuntOriginal.id, date, pozeNoi);
     } catch (e) {
       // Salvarea a eșuat: poza tocmai încărcată n-ar mai fi folosită de nimeni, o ștergem.
       if (pozaIncarcataAcum) await stergePoza(pozaIncarcataAcum).catch(() => {});
       throw e;
     }
 
-    // Dacă poza s-a schimbat sau a fost scoasă, ștergem poza veche din stocare.
-    if (pozaVeche && pozaVeche !== pozaNoua) {
-      await stergePoza(pozaVeche).catch(() => {});
-    }
+    // Pozele vechi care nu mai sunt în anunț se șterg din stocare.
+    const pozeScoase = pozeVechi.filter((poza) => !pozeNoi.includes(poza));
+    await Promise.all(pozeScoase.map((poza) => stergePoza(poza).catch(() => {})));
 
     // Înapoi la pagina anunțului, care se reîncarcă singură cu datele noi.
     // Pe site, pagina poate fi deschisă direct (link sau F5), fără „înapoi”: atunci o deschidem noi.

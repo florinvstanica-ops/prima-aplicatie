@@ -40,17 +40,17 @@ export default function AdaugaScreen() {
     raporteaza: (etapa: string) => void,
   ) {
     // 1. Dacă există poză: o micșorăm și o încărcăm pe server.
-    let pozaUrl: string | null = null;
+    const poze: string[] = [];
     if (pozaUri) {
       raporteaza('Se pregătește poza…');
       const pozaMica = await pregatestePoza(pozaUri);
       raporteaza('Se încarcă poza…');
-      pozaUrl = await incarcaPoza(pozaMica);
+      poze.push(await incarcaPoza(pozaMica));
     }
 
     // 2. Salvăm anunțul, apoi deschidem pagina lui.
     raporteaza('Se publică…');
-    const id = await publicaAnunt(anunt, pozaUrl);
+    const id = await publicaAnunt(anunt, poze);
     router.push({ pathname: '/anunt/[id]', params: { id } });
   }
 

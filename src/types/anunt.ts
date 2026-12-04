@@ -19,8 +19,8 @@ export type Anunt = {
   judet: string;
   localitate: string;
   telefon: string;
-  /** Adresa pozei. `null` dacă anunțul nu are poză. */
-  pozaUrl: string | null;
+  /** Adresele pozelor (cel mult 5). Prima e poza principală. Listă goală = fără poze. */
+  poze: string[];
   /** Data publicării, ca text în format ISO (ex. "2026-12-02T10:30:00.000Z"). */
   creatLa: string;
   /** Contul care a publicat anunțul. `null` la anunțurile de probă. */

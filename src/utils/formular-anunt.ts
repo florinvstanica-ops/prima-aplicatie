@@ -32,8 +32,9 @@ export const FORMULAR_GOL: FormularAnunt = {
 /** Câte un mesaj de eroare pentru fiecare câmp greșit. Câmpurile corecte lipsesc. */
 export type EroriFormular = Partial<Record<keyof FormularAnunt, string>>;
 
-/** Anunțul gata de salvat: tot ce are un `Anunt`, mai puțin ce adaugă serverul (id, data, proprietar). */
-export type AnuntNou = Omit<Anunt, 'id' | 'creatLa' | 'userId'>;
+/** Textul anunțului gata de salvat: tot ce are un `Anunt`, mai puțin ce adaugă serverul
+ *  (id, data, proprietar) și pozele, care se încarcă separat. */
+export type AnuntNou = Omit<Anunt, 'id' | 'creatLa' | 'userId' | 'poze'>;
 
 export const LUNGIME_MIN_TITLU = 3;
 
@@ -114,7 +115,6 @@ export function valideazaFormular(
       judet,
       localitate,
       telefon,
-      pozaUrl: formular.pozaUri,
     },
   };
 }
@@ -123,7 +123,7 @@ export function valideazaFormular(
 // Ex. preț 1.5 → „1,5” în câmpul de preț; preț `null` → „Preț negociabil” bifat.
 export function formularDinAnunt(anunt: Anunt): FormularAnunt {
   return {
-    pozaUri: anunt.pozaUrl,
+    pozaUri: anunt.poze[0] ?? null,
     tip: anunt.tip,
     categorie: anunt.categorie,
     titlu: anunt.titlu,

@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -6,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Buton } from '@/components/buton';
+import { GaleriePoze } from '@/components/galerie-poze';
 import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -126,13 +126,14 @@ export default function AnuntScreen() {
         }}
       />
       <ScrollView contentContainerStyle={styles.continut}>
-        <ThemedView type="backgroundElement" style={styles.poza}>
-          {anunt.pozaUrl ? (
-            <Image source={{ uri: anunt.pozaUrl }} style={styles.imagine} contentFit="cover" />
-          ) : (
+        {anunt.poze.length > 0 ? (
+          <GaleriePoze poze={anunt.poze} />
+        ) : (
+          // Fără poze: simbolul categoriei, mare.
+          <ThemedView type="backgroundElement" style={styles.poza}>
             <ThemedText style={styles.simbol}>{categorie?.simbol}</ThemedText>
-          )}
-        </ThemedView>
+          </ThemedView>
+        )}
 
         {esteAlMeu && (
           <ThemedView type="backgroundSelected" style={styles.alMeu}>
@@ -223,10 +224,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  imagine: {
-    width: '100%',
-    height: '100%',
   },
   simbol: {
     fontSize: 96,

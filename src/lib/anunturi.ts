@@ -17,12 +17,13 @@ type RandAnunt = {
   judet: string;
   localitate: string;
   telefon: string;
-  poza_url: string | null;
+  poza_url: string | null; // coloana veche (o singură poză), folosită încă de build-ul vechi
+  poze: string[];
   user_id: string | null;
 };
 
 const COLOANE =
-  'id, creat_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url, user_id';
+  'id, creat_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url, poze, user_id';
 
 // Transformă un rând de la server în `Anunt`-ul folosit de aplicație (creat_la → creatLa etc.).
 function dinRand(rand: RandAnunt): Anunt {
@@ -39,7 +40,8 @@ function dinRand(rand: RandAnunt): Anunt {
     judet: rand.judet,
     localitate: rand.localitate,
     telefon: rand.telefon,
-    pozaUrl: rand.poza_url,
+    // Un anunț publicat din build-ul vechi are doar `poza_url`: îl tratăm ca listă cu o poză.
+    poze: rand.poze.length > 0 ? rand.poze : rand.poza_url ? [rand.poza_url] : [],
     userId: rand.user_id,
   };
 }
@@ -78,7 +80,7 @@ export async function incarcaAnunt(id: string): Promise<Anunt | null> {
 
 // Salvează un anunț nou și întoarce codul (id-ul) lui.
 // `user_id`, `id` și `creat_la` nu se trimit: le completează serverul.
-export async function publicaAnunt(anunt: AnuntNou, pozaUrl: string | null): Promise<string> {
+export async function publicaAnunt(anunt: AnuntNou, poze: string[]): Promise<string> {
   const { data, error } = await supabase
     .from('anunturi')
     .insert({
@@ -91,7 +93,9 @@ export async function publicaAnunt(anunt: AnuntNou, pozaUrl: string | null): Pro
       judet: anunt.judet,
       localitate: anunt.localitate,
       telefon: anunt.telefon,
-      poza_url: pozaUrl,
+      poze,
+      // Coloana veche primește poza principală, ca build-ul vechi să arate măcar una.
+      poza_url: poze[0] ?? null,
     })
     .select('id') // după salvare, cere înapoi codul anunțului nou
     .single()
@@ -117,18 +121,16 @@ export async function stergeAnunt(anunt: Anunt): Promise<void> {
     throw new Error('Anunțul nu a fost șters (poate nu e al tău sau a fost deja șters).');
   }
 
-  // 2. Apoi poza, dacă există. Dacă asta eșuează, anunțul e oricum șters;
+  // 2. Apoi pozele. Dacă vreuna nu se șterge, anunțul e oricum șters;
   //    rămâne doar un fișier nefolosit, deci nu oprim totul pentru asta.
-  if (anunt.pozaUrl) {
-    await stergePoza(anunt.pozaUrl).catch(() => {});
-  }
+  await Promise.all(anunt.poze.map((poza) => stergePoza(poza).catch(() => {})));
 }
 
 // Salvează modificările unui anunț (doar dacă e al utilizatorului conectat — regula RLS).
 export async function actualizeazaAnunt(
   id: string,
   anunt: AnuntNou,
-  pozaUrl: string | null,
+  poze: string[],
 ): Promise<void> {
   const { data, error } = await supabase
     .from('anunturi')
@@ -142,7 +144,8 @@ export async function actualizeazaAnunt(
       judet: anunt.judet,
       localitate: anunt.localitate,
       telefon: anunt.telefon,
-      poza_url: pozaUrl,
+      poze,
+      poza_url: poze[0] ?? null,
     })
     .eq('id', id)
     .select('id') // ca la ștergere: dacă RLS nu permite, serverul pur și simplu nu modifică nimic

@@ -23,10 +23,18 @@ export function AnuntCard({ anunt }: AnuntCardProps) {
       <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
         <ThemedView type="backgroundElement" style={styles.card}>
           <ThemedView type="backgroundSelected" style={styles.poza}>
-            {anunt.pozaUrl ? (
-              <Image source={{ uri: anunt.pozaUrl }} style={styles.imagine} contentFit="cover" />
+            {anunt.poze.length > 0 ? (
+              <Image source={{ uri: anunt.poze[0] }} style={styles.imagine} contentFit="cover" />
             ) : (
               <ThemedText style={styles.simbol}>{categorie?.simbol}</ThemedText>
+            )}
+            {/* Mai multe poze: un semn mic în colț, ex. „📷 3”. */}
+            {anunt.poze.length > 1 && (
+              <View style={styles.numarPoze}>
+                <ThemedText type="small" style={styles.textNumarPoze}>
+                  📷 {anunt.poze.length}
+                </ThemedText>
+              </View>
             )}
           </ThemedView>
 
@@ -71,6 +79,19 @@ const styles = StyleSheet.create({
   imagine: {
     width: '100%',
     height: '100%',
+  },
+  numarPoze: {
+    position: 'absolute',
+    right: Spacing.one,
+    bottom: Spacing.one,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    paddingHorizontal: Spacing.one,
+    borderRadius: Spacing.two,
+  },
+  textNumarPoze: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    lineHeight: 18,
   },
   simbol: {
     fontSize: 40,
