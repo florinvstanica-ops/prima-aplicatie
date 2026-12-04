@@ -1,12 +1,17 @@
 import type { User } from '@supabase/supabase-js';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { AnuntCard } from '@/components/anunt-card';
 import { Buton } from '@/components/buton';
+import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useAnunturi } from '@/hooks/use-anunturi';
 import { supabase } from '@/lib/supabase';
+import { numarCuSubstantiv } from '@/utils/format';
 import { mesajEroareAutentificare } from '@/utils/erori-autentificare';
 
 type ContulMeuProps = {
@@ -25,6 +30,8 @@ function formatDataLunga(dataIso: string): string {
 // Ce vede un utilizator conectat pe tab-ul Cont.
 export function ContulMeu({ utilizator }: ContulMeuProps) {
   const [seIese, setSeIese] = useState(false);
+  // Doar anunțurile acestui cont (se reîncarcă singure când revii pe tab).
+  const mele = useAnunturi(utilizator.id);
 
   async function iesi() {
     setSeIese(true);
@@ -59,9 +66,36 @@ export function ContulMeu({ utilizator }: ContulMeuProps) {
         </ThemedText>
       </ThemedView>
 
-      <ThemedText type="small" themeColor="textSecondary" style={styles.nota}>
-        Aici vei vedea și anunțurile tale, după ce vei putea publica.
-      </ThemedText>
+      <View style={styles.sectiune}>
+        <ThemedText type="smallBold">
+          Anunțurile mele
+          {!mele.seIncarca && !mele.eroare && ` (${mele.anunturi.length})`}
+        </ThemedText>
+
+        {mele.seIncarca ? (
+          <StareIncarcare tip="incarcare" mesaj="Se încarcă anunțurile tale…" />
+        ) : mele.eroare ? (
+          <StareIncarcare tip="eroare" mesaj={mele.eroare} onReincarca={mele.reincarca} />
+        ) : mele.anunturi.length === 0 ? (
+          <>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.nota}>
+              Nu ai publicat încă niciun anunț.
+            </ThemedText>
+            <Buton eticheta="Adaugă un anunț" onPress={() => router.navigate('/adauga')} />
+          </>
+        ) : (
+          <>
+            <ThemedText type="small" themeColor="textSecondary">
+              {numarCuSubstantiv(mele.anunturi.length, 'anunț publicat', 'anunțuri publicate')}.
+              Atinge unul ca să-l modifici sau să-l ștergi.
+            </ThemedText>
+            {/* Puține anunțuri: le afișăm direct, fără FlatList (suntem deja într-un ScrollView). */}
+            {mele.anunturi.map((anunt) => (
+              <AnuntCard key={anunt.id} anunt={anunt} />
+            ))}
+          </>
+        )}
+      </View>
 
       <Buton
         eticheta="Ieși din cont"
@@ -94,5 +128,8 @@ const styles = StyleSheet.create({
   },
   nota: {
     textAlign: 'center',
+  },
+  sectiune: {
+    gap: Spacing.three,
   },
 });

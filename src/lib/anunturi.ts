@@ -1,4 +1,5 @@
 // Citirea anunțurilor din baza de date Supabase.
+import { stergePoza } from '@/lib/poze';
 import { supabase } from '@/lib/supabase';
 import type { Anunt, CategorieId, TipAnunt, UnitatePret } from '@/types/anunt';
 import type { AnuntNou } from '@/utils/formular-anunt';
@@ -17,10 +18,11 @@ type RandAnunt = {
   localitate: string;
   telefon: string;
   poza_url: string | null;
+  user_id: string | null;
 };
 
 const COLOANE =
-  'id, creat_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url';
+  'id, creat_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url, user_id';
 
 // Transformă un rând de la server în `Anunt`-ul folosit de aplicație (creat_la → creatLa etc.).
 function dinRand(rand: RandAnunt): Anunt {
@@ -38,14 +40,17 @@ function dinRand(rand: RandAnunt): Anunt {
     localitate: rand.localitate,
     telefon: rand.telefon,
     pozaUrl: rand.poza_url,
+    userId: rand.user_id,
   };
 }
 
-// Toate anunțurile, cele mai noi primele.
-export async function incarcaAnunturi(): Promise<Anunt[]> {
-  const { data, error } = await supabase
-    .from('anunturi')
-    .select(COLOANE)
+// Toate anunțurile, cele mai noi primele. Cu `idUtilizator`: doar anunțurile acelui cont.
+export async function incarcaAnunturi(idUtilizator?: string): Promise<Anunt[]> {
+  let cerere = supabase.from('anunturi').select(COLOANE);
+  if (idUtilizator) {
+    cerere = cerere.eq('user_id', idUtilizator);
+  }
+  const { data, error } = await cerere
     .order('creat_la', { ascending: false })
     // Îi spunem lui TypeScript ce formă au rândurile primite.
     .overrideTypes<RandAnunt[], { merge: false }>();
@@ -94,4 +99,27 @@ export async function publicaAnunt(anunt: AnuntNou, pozaUrl: string | null): Pro
 
   if (error) throw error;
   return data.id;
+}
+
+// Șterge un anunț (doar dacă e al utilizatorului conectat — așa cere regula RLS) și poza lui.
+export async function stergeAnunt(anunt: Anunt): Promise<void> {
+  // 1. Întâi anunțul. `.select('id')` cere înapoi rândurile șterse: dacă regula RLS nu
+  //    permite ștergerea, serverul nu dă eroare, ci pur și simplu nu șterge nimic.
+  const { data, error } = await supabase
+    .from('anunturi')
+    .delete()
+    .eq('id', anunt.id)
+    .select('id')
+    .overrideTypes<{ id: string }[], { merge: false }>();
+
+  if (error) throw error;
+  if (data.length === 0) {
+    throw new Error('Anunțul nu a fost șters (poate nu e al tău sau a fost deja șters).');
+  }
+
+  // 2. Apoi poza, dacă există. Dacă asta eșuează, anunțul e oricum șters;
+  //    rămâne doar un fișier nefolosit, deci nu oprim totul pentru asta.
+  if (anunt.pozaUrl) {
+    await stergePoza(anunt.pozaUrl).catch(() => {});
+  }
 }

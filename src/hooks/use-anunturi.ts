@@ -8,7 +8,8 @@ export const MESAJ_EROARE_INTERNET =
   'Nu s-au putut încărca anunțurile. Verifică conexiunea la internet.';
 
 // Încarcă lista de anunțuri de pe server și ține minte starea încărcării.
-export function useAnunturi() {
+// Cu `idUtilizator`: doar anunțurile acelui cont (pentru „Anunțurile mele”).
+export function useAnunturi(idUtilizator?: string) {
   const [anunturi, setAnunturi] = useState<Anunt[]>([]);
   const [seIncarca, setSeIncarca] = useState(true); // prima încărcare
   const [seReimprospateaza, setSeReimprospateaza] = useState(false); // „trage în jos”
@@ -19,7 +20,7 @@ export function useAnunturi() {
   useEffect(() => {
     let anulat = false; // devine true dacă ecranul se închide înainte să vină răspunsul
 
-    incarcaAnunturi()
+    incarcaAnunturi(idUtilizator)
       .then((date) => {
         if (anulat) return;
         setAnunturi(date);
@@ -38,7 +39,7 @@ export function useAnunturi() {
     return () => {
       anulat = true;
     };
-  }, [incercare]);
+  }, [incercare, idUtilizator]);
 
   // Când revii pe ecran (ex. după ce ai publicat un anunț), reîncărcăm lista în fundal,
   // fără rotiță. Prima dată nu, pentru că efectul de mai sus tocmai a încărcat-o.

@@ -1,16 +1,20 @@
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Buton } from '@/components/buton';
 import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CATEGORII } from '@/constants/categorii';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAnunt } from '@/hooks/use-anunturi';
+import { useAutentificare } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
+import { stergeAnunt } from '@/lib/anunturi';
 import { formatDataRelativa, formatPret, formatTelefon } from '@/utils/format';
 
 // Pagina unui anunț. Adresa e /anunt/<id>, unde id e codul anunțului din baza de date.
@@ -20,6 +24,9 @@ export default function AnuntScreen() {
   const theme = useTheme();
 
   const { anunt, seIncarca, eroare, reincarca } = useAnunt(id);
+  const { sesiune } = useAutentificare();
+  // `true` cât timp anunțul se șterge. (Hook-urile stau înaintea oricărui `return`.)
+  const [seSterge, setSeSterge] = useState(false);
 
   if (seIncarca) {
     return (
@@ -46,6 +53,35 @@ export default function AnuntScreen() {
   }
 
   const categorie = CATEGORII.find((c) => c.id === anunt.categorie);
+  // E anunțul utilizatorului conectat? (Doar pentru ce afișăm; siguranța reală e pe server, prin RLS.)
+  const esteAlMeu = anunt.userId !== null && anunt.userId === sesiune?.user.id;
+
+  async function sterge() {
+    if (!anunt) return;
+    setSeSterge(true);
+    try {
+      await stergeAnunt(anunt);
+      // Înapoi la ecranul de unde ai venit; listele se reîncarcă singure la revenire.
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace('/');
+      }
+    } catch {
+      setSeSterge(false);
+      Alert.alert(
+        'Anunțul nu a fost șters',
+        'Verifică conexiunea la internet și încearcă din nou.',
+      );
+    }
+  }
+
+  function confirmaStergerea() {
+    Alert.alert('Ștergi anunțul?', 'Anunțul și poza lui se vor șterge definitiv.', [
+      { text: 'Renunță', style: 'cancel' },
+      { text: 'Șterge', style: 'destructive', onPress: sterge },
+    ]);
+  }
   const telefon = anunt.telefon.replace(/\s/g, ''); // fără spații, pentru apel
   const telefonAfisat = formatTelefon(anunt.telefon);
 
@@ -70,6 +106,12 @@ export default function AnuntScreen() {
           )}
         </ThemedView>
 
+        {esteAlMeu && (
+          <ThemedView type="backgroundSelected" style={styles.alMeu}>
+            <ThemedText type="smallBold">📌 Anunțul tău</ThemedText>
+          </ThemedView>
+        )}
+
         <View style={styles.detalii}>
           <ThemedText type="smallBold" themeColor="textSecondary">
             {anunt.tip === 'vand' ? 'VÂND' : 'CUMPĂR'} · {categorie?.nume}
@@ -89,20 +131,33 @@ export default function AnuntScreen() {
 
       {/* Bara de jos, fixă: rămâne vizibilă oricât ai derula. */}
       <ThemedView
-        type="backgroundElement"
+        type={esteAlMeu ? 'background' : 'backgroundElement'}
         style={[styles.baraJos, { paddingBottom: insets.bottom + Spacing.three }]}>
-        <Pressable
-          onPress={suna}
-          accessibilityRole="button"
-          accessibilityLabel={`Sună la ${telefonAfisat}`}
-          style={({ pressed }) => [
-            styles.butonSuna,
-            { backgroundColor: theme.text, opacity: pressed ? 0.7 : 1 },
-          ]}>
-          <ThemedText type="smallBold" themeColor="background" style={styles.textSuna}>
-            📞 Sună: {telefonAfisat}
-          </ThemedText>
-        </Pressable>
+        {esteAlMeu ? (
+          // Pentru proprietar: acțiuni pe anunț, în loc de „Sună” (n-are sens să-ți suni numărul).
+          <View style={styles.actiuni}>
+            <Buton
+              eticheta="🗑 Șterge anunțul"
+              onPress={confirmaStergerea}
+              varianta="secundar"
+              seIncarca={seSterge}
+              textIncarcare="Se șterge…"
+            />
+          </View>
+        ) : (
+          <Pressable
+            onPress={suna}
+            accessibilityRole="button"
+            accessibilityLabel={`Sună la ${telefonAfisat}`}
+            style={({ pressed }) => [
+              styles.butonSuna,
+              { backgroundColor: theme.text, opacity: pressed ? 0.7 : 1 },
+            ]}>
+            <ThemedText type="smallBold" themeColor="background" style={styles.textSuna}>
+              📞 Sună: {telefonAfisat}
+            </ThemedText>
+          </Pressable>
+        )}
       </ThemedView>
     </ThemedView>
   );
@@ -153,8 +208,19 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     fontWeight: 700,
   },
+  alMeu: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
+    borderRadius: Spacing.three,
+  },
   separator: {
     height: StyleSheet.hairlineWidth,
+  },
+  actiuni: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
   },
   baraJos: {
     paddingTop: Spacing.three,

@@ -32,8 +32,8 @@ export const FORMULAR_GOL: FormularAnunt = {
 /** Câte un mesaj de eroare pentru fiecare câmp greșit. Câmpurile corecte lipsesc. */
 export type EroriFormular = Partial<Record<keyof FormularAnunt, string>>;
 
-/** Anunțul gata de salvat: tot ce are un `Anunt`, mai puțin ce adaugă serverul (id, data). */
-export type AnuntNou = Omit<Anunt, 'id' | 'creatLa'>;
+/** Anunțul gata de salvat: tot ce are un `Anunt`, mai puțin ce adaugă serverul (id, data, proprietar). */
+export type AnuntNou = Omit<Anunt, 'id' | 'creatLa' | 'userId'>;
 
 export const LUNGIME_MIN_TITLU = 3;
 

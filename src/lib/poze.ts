@@ -53,3 +53,15 @@ export async function incarcaPoza(uriLocal: string): Promise<string> {
 
   return supabase.storage.from(BUCKET).getPublicUrl(cale).data.publicUrl;
 }
+
+// Șterge o poză din stocare, după adresa ei publică.
+// „https://…/object/public/poze-anunturi/<id-cont>/123.jpg” → cale „<id-cont>/123.jpg”
+export async function stergePoza(pozaUrl: string): Promise<void> {
+  const marcaj = `/${BUCKET}/`;
+  const pozitie = pozaUrl.indexOf(marcaj);
+  if (pozitie === -1) return; // nu e o poză din aplicație
+  const cale = decodeURIComponent(pozaUrl.slice(pozitie + marcaj.length));
+
+  const { error } = await supabase.storage.from(BUCKET).remove([cale]);
+  if (error) throw error;
+}

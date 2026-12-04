@@ -23,4 +23,6 @@ export type Anunt = {
   pozaUrl: string | null;
   /** Data publicării, ca text în format ISO (ex. "2026-12-02T10:30:00.000Z"). */
   creatLa: string;
+  /** Contul care a publicat anunțul. `null` la anunțurile de probă. */
+  userId: string | null;
 };
