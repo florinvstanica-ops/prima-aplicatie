@@ -33,7 +33,9 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  // Aceeași imagine și culoare ca ecranul de pornire al sistemului (app.json → expo-splash-screen),
+  // ca trecerea spre aplicație să fie lină.
+  const image = <Image style={styles.imagineVaca} source={require('@/assets/images/splash-icon.png')} />;
 
   return animate ? (
     <Animated.View
@@ -138,9 +140,13 @@ const styles = StyleSheet.create({
     height: 128,
     position: 'absolute',
   },
+  imagineVaca: {
+    width: 200,
+    height: 200,
+  },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#208AEF',
+    backgroundColor: '#43A047',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,
