@@ -1,7 +1,7 @@
 import type { User } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AnuntCard } from '@/components/anunt-card';
 import { Buton } from '@/components/buton';
@@ -11,6 +11,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useAnunturi } from '@/hooks/use-anunturi';
 import { supabase } from '@/lib/supabase';
+import { alerta } from '@/utils/alerta';
 import { numarCuSubstantiv } from '@/utils/format';
 import { mesajEroareAutentificare } from '@/utils/erori-autentificare';
 
@@ -39,13 +40,13 @@ export function ContulMeu({ utilizator }: ContulMeuProps) {
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     setSeIese(false);
     if (error) {
-      Alert.alert('Nu am putut ieși din cont', mesajEroareAutentificare(error));
+      alerta('Nu am putut ieși din cont', mesajEroareAutentificare(error));
     }
     // Dacă a mers, AutentificareProvider află singur, iar ecranul revine la formularul de intrare.
   }
 
   function confirmaIesirea() {
-    Alert.alert('Ieși din cont?', 'Ca să publici din nou, vei avea nevoie de un cod nou pe email.', [
+    alerta('Ieși din cont?', 'Ca să publici din nou, vei avea nevoie de un cod nou pe email.', [
       { text: 'Renunță', style: 'cancel' },
       { text: 'Ieși', style: 'destructive', onPress: iesi },
     ]);

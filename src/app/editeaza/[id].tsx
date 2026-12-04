@@ -84,7 +84,12 @@ export default function EditeazaScreen() {
     }
 
     // Înapoi la pagina anunțului, care se reîncarcă singură cu datele noi.
-    router.back();
+    // Pe site, pagina poate fi deschisă direct (link sau F5), fără „înapoi”: atunci o deschidem noi.
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace({ pathname: '/anunt/[id]', params: { id: anuntOriginal.id } });
+    }
   }
 
   return (

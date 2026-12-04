@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Buton } from '@/components/buton';
@@ -15,6 +15,7 @@ import { useAnunt } from '@/hooks/use-anunturi';
 import { useAutentificare } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { stergeAnunt } from '@/lib/anunturi';
+import { alerta } from '@/utils/alerta';
 import { formatDataRelativa, formatPret, formatTelefon } from '@/utils/format';
 
 // Pagina unui anunț. Adresa e /anunt/<id>, unde id e codul anunțului din baza de date.
@@ -69,7 +70,7 @@ export default function AnuntScreen() {
       }
     } catch {
       setSeSterge(false);
-      Alert.alert(
+      alerta(
         'Anunțul nu a fost șters',
         'Verifică conexiunea la internet și încearcă din nou.',
       );
@@ -77,7 +78,7 @@ export default function AnuntScreen() {
   }
 
   function confirmaStergerea() {
-    Alert.alert('Ștergi anunțul?', 'Anunțul și poza lui se vor șterge definitiv.', [
+    alerta('Ștergi anunțul?', 'Anunțul și poza lui se vor șterge definitiv.', [
       { text: 'Renunță', style: 'cancel' },
       { text: 'Șterge', style: 'destructive', onPress: sterge },
     ]);
@@ -91,7 +92,7 @@ export default function AnuntScreen() {
       await Linking.openURL(`tel:${telefon}`);
     } catch {
       // Ex. pe o tabletă fără SIM sau în browser: arătăm măcar numărul.
-      Alert.alert('Nu se poate deschide aplicația de telefon', `Numărul este: ${telefonAfisat}`);
+      alerta('Nu se poate deschide aplicația de telefon', `Numărul este: ${telefonAfisat}`);
     }
   }
 

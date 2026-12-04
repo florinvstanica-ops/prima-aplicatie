@@ -1,5 +1,5 @@
 // Conexiunea aplicației la proiectul Supabase (după ghidul Expo „Using Supabase”).
-import 'expo-sqlite/localStorage/install';
+import '@/lib/stocare-sesiune';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 

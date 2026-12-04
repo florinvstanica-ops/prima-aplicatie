@@ -18,12 +18,13 @@ export async function pregatestePoza(uri: string): Promise<string> {
 
   const latura = Math.max(imagine.width, imagine.height);
   if (latura > LATURA_MAXIMA) {
-    // Dăm doar o dimensiune; cealaltă se calculează singură, ca poza să nu se deformeze.
-    context.resize(
-      imagine.width >= imagine.height
-        ? { width: LATURA_MAXIMA, height: null }
-        : { width: null, height: LATURA_MAXIMA },
-    );
+    // Micșorăm ambele laturi cu același raport, ca poza să nu se deformeze.
+    // (Le calculăm noi pe amândouă: în browser, o latură lăsată `null` ar fi tratată ca 0.)
+    const raport = LATURA_MAXIMA / latura;
+    context.resize({
+      width: Math.round(imagine.width * raport),
+      height: Math.round(imagine.height * raport),
+    });
     imagine = await context.renderAsync();
   }
 
@@ -42,8 +43,12 @@ export async function incarcaPoza(uriLocal: string): Promise<string> {
   const nume = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   const cale = `${idUtilizator}/${nume}`;
 
-  // Citim fișierul de pe telefon ca date binare.
-  const continut = await new File(uriLocal).arrayBuffer();
+  // Citim poza ca date binare. Pe telefon e un fișier („file://…”), citit cu expo-file-system;
+  // în browser e o adresă temporară („blob:…” sau „data:…”), citită cu fetch.
+  const continut =
+    process.env.EXPO_OS === 'web'
+      ? await (await fetch(uriLocal)).arrayBuffer()
+      : await new File(uriLocal).arrayBuffer();
 
   const { error } = await supabase.storage.from(BUCKET).upload(cale, continut, {
     contentType: 'image/jpeg',

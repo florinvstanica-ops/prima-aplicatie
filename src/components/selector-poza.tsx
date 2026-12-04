@@ -1,11 +1,14 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { alerta } from '@/utils/alerta';
+
+const ESTE_WEB = process.env.EXPO_OS === 'web';
 
 const OPTIUNI_POZA: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
@@ -29,10 +32,10 @@ export function SelectorPoza({ uri, onSchimbare }: SelectorPozaProps) {
 
     if (!permisiune.granted) {
       if (permisiune.canAskAgain) {
-        Alert.alert('Fără acces la cameră', 'Ca să faci o poză, apasă „Permite” când ești întrebat.');
+        alerta('Fără acces la cameră', 'Ca să faci o poză, apasă „Permite” când ești întrebat.');
       } else {
         // Omul a refuzat definitiv: singura cale e din setările telefonului.
-        Alert.alert(
+        alerta(
           'Fără acces la cameră',
           'Ai refuzat accesul la cameră. Îl poți activa din setările telefonului.',
           [
@@ -75,8 +78,16 @@ export function SelectorPoza({ uri, onSchimbare }: SelectorPozaProps) {
       </ThemedView>
 
       <View style={styles.butoane}>
-        <ButonPoza eticheta={uri ? '📷 Altă poză' : '📷 Fă o poză'} onPress={faPoza} />
-        <ButonPoza eticheta="🖼 Din galerie" onPress={alegeDinGalerie} />
+        {ESTE_WEB ? (
+          // În browser: un singur buton. Pe PC se deschide selectorul de fișiere,
+          // iar pe un telefon browserul oferă singur și varianta „Cameră”.
+          <ButonPoza eticheta={uri ? '🖼 Altă poză' : '🖼 Alege poza'} onPress={alegeDinGalerie} />
+        ) : (
+          <>
+            <ButonPoza eticheta={uri ? '📷 Altă poză' : '📷 Fă o poză'} onPress={faPoza} />
+            <ButonPoza eticheta="🖼 Din galerie" onPress={alegeDinGalerie} />
+          </>
+        )}
         {uri && <ButonPoza eticheta="✕ Șterge" onPress={() => onSchimbare(null)} />}
       </View>
     </View>

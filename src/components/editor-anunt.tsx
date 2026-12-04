@@ -1,5 +1,5 @@
 import { type ComponentRef, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Bifa } from '@/components/bifa';
 import { Buton } from '@/components/buton';
@@ -15,6 +15,7 @@ import { JUDETE } from '@/constants/localitati';
 import { Spacing } from '@/constants/theme';
 import { UNITATI } from '@/constants/unitati';
 import type { TipAnunt, UnitatePret } from '@/types/anunt';
+import { alerta } from '@/utils/alerta';
 import { mesajEroarePublicare } from '@/utils/erori-publicare';
 import {
   type AnuntNou,
@@ -102,7 +103,9 @@ export function EditorAnunt({
         scrollRef.current?.scrollTo({ y: 0, animated: false });
       }
     } catch (eroare) {
-      Alert.alert(titluEroare, mesajEroarePublicare(eroare));
+      // Eroarea completă, pentru depanare (în terminal pe telefon, în consola browserului pe web).
+      console.warn('Trimiterea anunțului a eșuat:', eroare);
+      alerta(titluEroare, mesajEroarePublicare(eroare));
     } finally {
       setEtapa(null);
     }
