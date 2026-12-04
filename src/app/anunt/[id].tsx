@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,13 +10,15 @@ import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CATEGORII } from '@/constants/categorii';
+import { ADRESA_SITE } from '@/constants/site';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAnunt } from '@/hooks/use-anunturi';
 import { useAutentificare } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { stergeAnunt } from '@/lib/anunturi';
 import { alerta } from '@/utils/alerta';
-import { formatDataRelativa, formatPret, formatTelefon } from '@/utils/format';
+import { formatDataRelativa, formatPret, formatTelefon, textPartajare } from '@/utils/format';
+import { partajeaza } from '@/utils/partajare';
 
 // Pagina unui anunț. Adresa e /anunt/<id>, unde id e codul anunțului din baza de date.
 export default function AnuntScreen() {
@@ -96,8 +98,33 @@ export default function AnuntScreen() {
     }
   }
 
+  // Trimite anunțul altcuiva (WhatsApp, SMS…), cu linkul lui de pe site.
+  async function trimite() {
+    if (!anunt) return;
+    try {
+      await partajeaza(anunt.titlu, textPartajare(anunt, ADRESA_SITE));
+    } catch {
+      alerta('Nu am putut trimite anunțul', 'Încearcă din nou.');
+    }
+  }
+
   return (
     <ThemedView style={styles.container}>
+      {/* Butonul „Trimite” din dreapta barei de sus. */}
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              onPress={trimite}
+              accessibilityRole="button"
+              accessibilityLabel="Trimite anunțul"
+              hitSlop={Spacing.two}
+              style={({ pressed }) => [styles.butonTrimite, { opacity: pressed ? 0.6 : 1 }]}>
+              <ThemedText type="smallBold">↗ Trimite</ThemedText>
+            </Pressable>
+          ),
+        }}
+      />
       <ScrollView contentContainerStyle={styles.continut}>
         <ThemedView type="backgroundElement" style={styles.poza}>
           {anunt.pozaUrl ? (
@@ -236,6 +263,10 @@ const styles = StyleSheet.create({
   },
   actiune: {
     flex: 1,
+  },
+  butonTrimite: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
   },
   baraJos: {
     paddingTop: Spacing.three,

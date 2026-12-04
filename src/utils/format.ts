@@ -1,5 +1,5 @@
 import { UNITATI } from '@/constants/unitati';
-import type { UnitatePret } from '@/types/anunt';
+import type { Anunt, UnitatePret } from '@/types/anunt';
 
 // În română, de la 20 în sus se spune „20 DE zile”, „100 DE lei”;
 // sub 20 (și 101–119 etc.) fără „de”: „5 zile”, „115 zile”.
@@ -56,4 +56,24 @@ export function formatDataRelativa(dataIso: string): string {
   const zi = String(data.getDate()).padStart(2, '0');
   const luna = String(data.getMonth() + 1).padStart(2, '0');
   return `${zi}.${luna}.${data.getFullYear()}`;
+}
+
+// Mesajul trimis prin „Trimite” (WhatsApp, SMS…). Ex.:
+// „Vând: Porumb boabe
+//  Preț: 1,20 lei / kg
+//  Localitate: Strehaia, jud. Mehedinți
+//  Telefon: 0722 123 456
+//
+//  Vezi anunțul: https://…/anunt/<id>”
+export function textPartajare(anunt: Anunt, adresaSite: string): string {
+  const tip = anunt.tip === 'vand' ? 'Vând' : 'Cumpăr';
+  return [
+    `${tip}: ${anunt.titlu}`,
+    // „Preț: 1,20 lei / kg” sau doar „Preț negociabil”
+    anunt.pret === null ? 'Preț negociabil' : `Preț: ${formatPret(anunt.pret, anunt.unitate)}`,
+    `Localitate: ${anunt.localitate}, jud. ${anunt.judet}`,
+    `Telefon: ${formatTelefon(anunt.telefon)}`,
+    '',
+    `Vezi anunțul: ${adresaSite}/anunt/${anunt.id}`,
+  ].join('\n');
 }
