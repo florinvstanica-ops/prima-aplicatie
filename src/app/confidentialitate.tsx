@@ -9,8 +9,8 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 // Linkul de pe site se dă și la Magazin Play.
 
 const OPERATOR = 'Tech Collective SRL';
-const EMAIL_CONTACT = 'techcollective.noreply@gmail.com';
-const ULTIMA_ACTUALIZARE = '4 decembrie 2026';
+const EMAIL_CONTACT = 'techcollective.reply@gmail.com';
+const ULTIMA_ACTUALIZARE = '5 decembrie 2026';
 
 type Sectiune = {
   titlu: string;
