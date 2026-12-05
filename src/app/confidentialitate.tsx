@@ -9,6 +9,8 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 // Linkul de pe site se dă și la Magazin Play.
 
 const OPERATOR = 'Tech Collective SRL';
+// Numele de dezvoltator din Google Play (contul Play e personal; „Tech Collective” era ocupat).
+const NUME_DEZVOLTATOR = 'KyronTech';
 const EMAIL_CONTACT = 'techcollective.reply@gmail.com';
 const ULTIMA_ACTUALIZARE = '5 decembrie 2026';
 
@@ -21,7 +23,7 @@ const SECTIUNI: Sectiune[] = [
   {
     titlu: 'Cine suntem',
     paragrafe: [
-      `Aplicația și site-ul „Anunțuri agricole” sunt administrate de ${OPERATOR}, care este operatorul datelor tale personale.`,
+      `Aplicația și site-ul „Anunțuri agricole” sunt administrate de ${OPERATOR}, care este operatorul datelor tale personale. În Google Play, aplicația este publicată sub numele ${NUME_DEZVOLTATOR}.`,
       `Pentru orice întrebare sau cerere legată de datele tale, ne scrii la ${EMAIL_CONTACT}.`,
     ],
   },
