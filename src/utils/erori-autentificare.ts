@@ -9,6 +9,9 @@ export function mesajEroareAutentificare(eroare: unknown): string {
     if (eroare.code === 'otp_expired') {
       return 'Codul e greșit sau a expirat. Verifică-l sau cere un cod nou.';
     }
+    if (eroare.code === 'invalid_credentials') {
+      return 'Parola e greșită.';
+    }
     if (eroare.code === 'email_address_invalid') {
       return 'Adresa de email nu pare validă. Verifică-o.';
     }

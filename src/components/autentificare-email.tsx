@@ -13,6 +13,10 @@ import { mesajEroareAutentificare } from '@/utils/erori-autentificare';
 // Supabase permite un cod nou pentru același email abia după 60 de secunde.
 const SECUNDE_INTRE_CODURI = 60;
 
+// Contul pentru verificatorii Google Play: singurul care intră cu parolă, pentru că ei
+// nu pot citi codul din email. Parola NU e în aplicație — o primesc doar ei, în Play Console.
+const EMAIL_VERIFICARE = process.env.EXPO_PUBLIC_CONT_VERIFICARE_EMAIL?.trim().toLowerCase();
+
 // Verificare simplă: „ceva@ceva.ceva”, fără spații.
 function emailValid(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -21,9 +25,10 @@ function emailValid(email: string): boolean {
 // Intrarea în cont în doi pași: 1) scrii emailul, 2) scrii codul primit pe email.
 // Dacă emailul nu are încă un cont, Supabase îl creează automat.
 export function AutentificareEmail() {
-  const [pas, setPas] = useState<'email' | 'cod'>('email');
+  const [pas, setPas] = useState<'email' | 'cod' | 'parola'>('email');
   const [email, setEmail] = useState('');
   const [cod, setCod] = useState('');
+  const [parola, setParola] = useState('');
   const [seTrimite, setSeTrimite] = useState(false);
   const [eroare, setEroare] = useState<string | null>(null);
   const [secundeRamase, setSecundeRamase] = useState(0);
@@ -40,6 +45,13 @@ export function AutentificareEmail() {
   async function trimiteCod() {
     if (!emailValid(emailCurat)) {
       setEroare('Scrie o adresă de email validă, ex. nume@gmail.com.');
+      return;
+    }
+    // Contul de verificare nu primește cod: îi cerem parola.
+    if (EMAIL_VERIFICARE && emailCurat === EMAIL_VERIFICARE) {
+      setEroare(null);
+      setParola('');
+      setPas('parola');
       return;
     }
     setSeTrimite(true);
@@ -79,6 +91,57 @@ export function AutentificareEmail() {
     }
     // Dacă a mers, nu facem nimic aici: AutentificareProvider află singur de noua sesiune
     // și ecranul Cont se schimbă automat.
+  }
+
+  async function intraCuParola() {
+    if (!parola) {
+      setEroare('Scrie parola.');
+      return;
+    }
+    setSeTrimite(true);
+    setEroare(null);
+    const { error } = await supabase.auth.signInWithPassword({ email: emailCurat, password: parola });
+    setSeTrimite(false);
+
+    if (error) {
+      setEroare(mesajEroareAutentificare(error));
+    }
+    // Ca la cod: dacă a mers, ecranul Cont se schimbă singur.
+  }
+
+  function inapoiLaEmail() {
+    setPas('email');
+    setEroare(null);
+  }
+
+  if (pas === 'parola') {
+    return (
+      <View style={styles.container}>
+        <ThemedText themeColor="textSecondary">
+          Cont de verificare: <ThemedText type="smallBold">{emailCurat}</ThemedText>
+        </ThemedText>
+        <CampFormular eticheta="Parola" eroare={eroare ?? undefined}>
+          <InputText
+            value={parola}
+            onChangeText={setParola}
+            secureTextEntry // ascunde caracterele (●●●)
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="password"
+            textContentType="password"
+            returnKeyType="done"
+            onSubmitEditing={intraCuParola}
+          />
+        </CampFormular>
+        <Buton eticheta="Intră în cont" onPress={intraCuParola} seIncarca={seTrimite} />
+        <Buton
+          eticheta="Schimbă adresa de email"
+          onPress={inapoiLaEmail}
+          varianta="secundar"
+          dezactivat={seTrimite}
+        />
+      </View>
+    );
   }
 
   if (pas === 'email') {
@@ -142,10 +205,7 @@ export function AutentificareEmail() {
       />
       <Buton
         eticheta="Schimbă adresa de email"
-        onPress={() => {
-          setPas('email');
-          setEroare(null);
-        }}
+        onPress={inapoiLaEmail}
         varianta="secundar"
         dezactivat={seTrimite}
       />
