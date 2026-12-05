@@ -7,12 +7,21 @@ import {
   TabListProps,
 } from 'expo-router/ui';
 import type { ComponentRef, Ref } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
+
+// Sub această lățime (în pixeli) suntem pe un ecran îngust, de telefon: bara devine compactă.
+const LATIME_INGUSTA = 600;
+
+// Hook mic: `true` când fereastra e îngustă. Se recalculează când se rotește ecranul.
+function useEcranIngust() {
+  const { width } = useWindowDimensions();
+  return width < LATIME_INGUSTA;
+}
 
 export default function AppTabs() {
   return (
@@ -39,17 +48,23 @@ export default function AppTabs() {
 }
 
 export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlotProps) {
+  const ingust = useEcranIngust();
   return (
     <Pressable
       {...props}
       // Expo Router declară ref-ul ca fiind pentru `View`, dar Pressable așteaptă
       // alt tip. E o nepotrivire în tipurile librăriei; la rulare funcționează.
       ref={ref as Ref<ComponentRef<typeof Pressable>>}
-      style={({ pressed }) => pressed && styles.pressed}>
+      // Pe telefon, cele 4 butoane împart lățimea în mod egal (`flex: 1`).
+      style={({ pressed }) => [ingust && styles.tabButtonIngust, pressed && styles.pressed]}>
       <ThemedView
         type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+        style={[styles.tabButtonView, ingust && styles.tabButtonViewIngust]}>
+        <ThemedText
+          type="small"
+          themeColor={isFocused ? 'text' : 'textSecondary'}
+          numberOfLines={1}
+          style={styles.tabButtonText}>
           {children}
         </ThemedText>
       </ThemedView>
@@ -58,12 +73,18 @@ export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlot
 }
 
 export function CustomTabList(props: TabListProps) {
+  const ingust = useEcranIngust();
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Anunțuri agricole
-        </ThemedText>
+    <View {...props} style={[styles.tabListContainer, ingust && styles.tabListContainerIngust]}>
+      <ThemedView
+        type="backgroundElement"
+        style={[styles.innerContainer, ingust && styles.innerContainerIngust]}>
+        {/* Pe telefon nu e loc și pentru nume: îl arătăm doar pe ecrane late. */}
+        {!ingust && (
+          <ThemedText type="smallBold" style={styles.brandText}>
+            Anunțuri agricole
+          </ThemedText>
+        )}
 
         {props.children}
       </ThemedView>
@@ -90,6 +111,13 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
   },
+  tabListContainerIngust: {
+    padding: Spacing.two,
+  },
+  innerContainerIngust: {
+    paddingHorizontal: Spacing.two,
+    gap: Spacing.one,
+  },
   brandText: {
     marginRight: 'auto',
   },
@@ -100,5 +128,15 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
+  },
+  tabButtonIngust: {
+    flex: 1,
+  },
+  tabButtonViewIngust: {
+    paddingHorizontal: Spacing.one,
+    paddingVertical: Spacing.two,
+  },
+  tabButtonText: {
+    textAlign: 'center',
   },
 });

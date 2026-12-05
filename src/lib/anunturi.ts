@@ -18,13 +18,12 @@ type RandAnunt = {
   judet: string;
   localitate: string;
   telefon: string;
-  poza_url: string | null; // coloana veche (o singură poză), folosită încă de build-ul vechi
   poze: string[];
   user_id: string | null;
 };
 
 const COLOANE =
-  'id, creat_la, expira_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poza_url, poze, user_id';
+  'id, creat_la, expira_la, tip, categorie, titlu, descriere, pret, unitate, judet, localitate, telefon, poze, user_id';
 
 // Transformă un rând de la server în `Anunt`-ul folosit de aplicație (creat_la → creatLa etc.).
 function dinRand(rand: RandAnunt): Anunt {
@@ -42,8 +41,7 @@ function dinRand(rand: RandAnunt): Anunt {
     judet: rand.judet,
     localitate: rand.localitate,
     telefon: rand.telefon,
-    // Un anunț publicat din build-ul vechi are doar `poza_url`: îl tratăm ca listă cu o poză.
-    poze: rand.poze.length > 0 ? rand.poze : rand.poza_url ? [rand.poza_url] : [],
+    poze: rand.poze,
     userId: rand.user_id,
   };
 }
@@ -100,8 +98,6 @@ export async function publicaAnunt(anunt: AnuntNou, poze: string[]): Promise<str
       localitate: anunt.localitate,
       telefon: anunt.telefon,
       poze,
-      // Coloana veche primește poza principală, ca build-ul vechi să arate măcar una.
-      poza_url: poze[0] ?? null,
     })
     .select('id') // după salvare, cere înapoi codul anunțului nou
     .single()
@@ -151,7 +147,6 @@ export async function actualizeazaAnunt(
       localitate: anunt.localitate,
       telefon: anunt.telefon,
       poze,
-      poza_url: poze[0] ?? null,
     })
     .eq('id', id)
     .select('id') // ca la ștergere: dacă RLS nu permite, serverul pur și simplu nu modifică nimic
