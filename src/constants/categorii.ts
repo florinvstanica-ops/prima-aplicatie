@@ -10,7 +10,7 @@ export type Categorie = {
 };
 
 // Ca să adaugi o categorie nouă: adaug-o aici, în `CategorieId` din src/types/anunt.ts
-// și în regula `categorie_valida` din baza de date (vezi supabase/05-categoria-nutret.sql).
+// și în regula `categorie_valida` din baza de date (vezi supabase/09-categoria-apicultura.sql).
 export const CATEGORII: Categorie[] = [
   { id: 'animale', nume: 'Animale', simbol: '🐄' },
   { id: 'pasari', nume: 'Păsări', simbol: '🐓' },
@@ -24,4 +24,5 @@ export const CATEGORII: Categorie[] = [
   },
   { id: 'legume', nume: 'Legume', simbol: '🥕' },
   { id: 'fructe', nume: 'Fructe', simbol: '🍎' },
+  { id: 'apicultura', nume: 'Apicultură', simbol: '🐝' },
 ];
