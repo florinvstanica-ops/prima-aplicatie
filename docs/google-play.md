@@ -48,7 +48,7 @@ Ai o întrebare sau o sugestie? Scrie-ne la techcollective.reply@gmail.com.
 
 **Datele de contact:**
 - Email: `techcollective.reply@gmail.com`
-- Site (opțional): `https://anunturi-agricole.expo.app`
+- Site (opțional): `https://anunturi-agricole.com`
 
 **Imagini** (pasul C3):
 - Iconiță 512×512 PNG — o generăm din iconița existentă.
@@ -60,7 +60,7 @@ Ai o întrebare sau o sugestie? Scrie-ne la techcollective.reply@gmail.com.
 ## 2. Conținutul aplicației (Policy → App content)
 
 ### Politica de confidențialitate
-`https://anunturi-agricole.expo.app/confidentialitate`
+`https://anunturi-agricole.com/confidentialitate`
 
 ### App access (accesul verificatorilor)
 Alege: **„All or some functionality is restricted”**, apoi **Add instructions**:
@@ -102,7 +102,7 @@ Grupe de vârstă: **16–17** și **18 și peste** (Politica spune „cel puți
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes** (totul merge prin HTTPS)
 - Do you provide a way for users to request that their data is deleted? **Yes**
-- Delete account URL: `https://anunturi-agricole.expo.app/confidentialitate` (secțiunea „Cât timp le păstrăm” explică pașii: Cont → „Șterge contul”, sau email la adresa de contact)
+- Delete account URL: `https://anunturi-agricole.com/confidentialitate` (secțiunea „Cât timp le păstrăm” explică pașii: Cont → „Șterge contul”, sau email la adresa de contact)
 
 **Tipurile de date** — la toate: *Collected* = Da, *Shared* = **Nu**, *Processed ephemerally* = **Nu**, *Optional* = **Da** (aplicația se poate folosi fără cont).
 

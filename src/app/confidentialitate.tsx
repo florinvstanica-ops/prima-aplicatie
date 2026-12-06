@@ -12,7 +12,7 @@ const OPERATOR = 'Tech Collective SRL';
 // Numele de dezvoltator din Google Play (contul Play e personal; „Tech Collective” era ocupat).
 const NUME_DEZVOLTATOR = 'KyronTech';
 const EMAIL_CONTACT = 'techcollective.reply@gmail.com';
-const ULTIMA_ACTUALIZARE = '5 decembrie 2026';
+const ULTIMA_ACTUALIZARE = '6 decembrie 2026';
 
 type Sectiune = {
   titlu: string;
@@ -53,7 +53,7 @@ const SECTIUNI: Sectiune[] = [
     titlu: 'Unde sunt păstrate',
     paragrafe: [
       'Conturile, anunțurile și pozele sunt păstrate la Supabase, furnizorul nostru de bază de date și stocare.',
-      'Site-ul este găzduit de Expo (EAS Hosting).',
+      'Site-ul este găzduit de Cloudflare.',
       'Emailurile cu codul de intrare sunt trimise prin serviciul de email Google (Gmail).',
       'Acești furnizori prelucrează datele doar în numele nostru, ca să ne ofere serviciile lor.',
     ],
