@@ -1,0 +1,12 @@
+// Configurarea pentru Cloudflare: site-ul web e doar fișiere statice din dist/
+// (produse de `npx expo export -p web`).
+{
+  // Trebuie să fie identic cu „Project name” din panoul Cloudflare.
+  "name": "anunturi-agricole",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Orice adresă fără fișier (ex. /anunt/123) primește index.html — aplicația alege ecranul.
+    "not_found_handling": "single-page-application"
+  }
+}
