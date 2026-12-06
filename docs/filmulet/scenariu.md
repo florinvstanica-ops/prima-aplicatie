@@ -31,6 +31,18 @@
    Supabase → **Table Editor** → tabelul **anunturi** → rândul unui anunț de test → coloana **expira_la** → pune o dată de peste **3 zile** → Save. Redeschide anunțul în aplicație: apare caseta ⏳ „Expiră în 3 zile” cu butonul.
 5. Telefonul pe **tema luminoasă**, **„Nu deranja”** pornit, bateria plină.
 
+## Date personale — ce apare pe ecran și ce faci cu ele
+
+| Ce se vede | Unde | Soluția |
+| --- | --- | --- |
+| Emailul | Scenele 6 și 8 („Ești conectat ca…”) | Un Gmail nou, doar pentru filmare (ex. `ion.porumb.test@gmail.com`) — nu mai ai ce ascunde. |
+| Telefonul | Scena 4 („📞 Sună: …”), scena 7 (câmpul Telefon) | În anunțurile de test pui **0700 000 000** (aplicația îl acceptă). **Ștergi anunțurile de test imediat după filmare**, ca să nu sune nimeni la el. |
+| Contactele din meniul de partajare | Scena 5 | Samsung: Setări → Funcții avansate → oprești „Afișare contacte la partajare”. Alt telefon: în editor acoperi rândul de contacte cu un dreptunghi. |
+| Pozele tale din galerie | Scena 7 („🖼 Din galerie”) | Faci pozele cu produsul chiar înainte de filmare, ca să fie primele; altfel tai sau acoperi. |
+| Sugestii de email la tastatură | Scena 6 | Dacă apar adrese vechi deasupra tastaturii, le acoperi în editor sau tai bucata. |
+| Notificări | Oriunde | „Nu deranja” pornit. |
+| Aplicația de email cu codul | Scena 6 | Oprești înregistrarea cât iei codul. |
+
 ## Ordinea în care filmezi (ca să nu tot intri și ieși din cont)
 
 **A. Conectat cu contul de test**
