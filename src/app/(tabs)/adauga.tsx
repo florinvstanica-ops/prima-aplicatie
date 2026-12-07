@@ -57,7 +57,8 @@ export default function AdaugaScreen() {
       await stergePoze(poze);
       throw e;
     }
-    router.push({ pathname: '/anunt/[id]', params: { id } });
+    // `nou: '1'`: pagina anunțului știe că tocmai a fost publicat și arată îndemnul „Trimite-l”.
+    router.push({ pathname: '/anunt/[id]', params: { id, nou: '1' } });
   }
 
   return (

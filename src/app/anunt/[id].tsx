@@ -31,7 +31,8 @@ import { partajeaza } from '@/utils/partajare';
 
 // Pagina unui anunț. Adresa e /anunt/<id>, unde id e codul anunțului din baza de date.
 export default function AnuntScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `nou` = '1' când pagina se deschide imediat după publicare (vezi tab-ul Adaugă).
+  const { id, nou } = useLocalSearchParams<{ id: string; nou?: string }>();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
 
@@ -41,6 +42,8 @@ export default function AnuntScreen() {
   const [seSterge, setSeSterge] = useState(false);
   // `true` cât timp anunțul se reînnoiește.
   const [seReinnoieste, setSeReinnoieste] = useState(false);
+  // `true` după ce omul a închis (✕) chenarul „Anunțul tău e publicat”.
+  const [felicitareInchisa, setFelicitareInchisa] = useState(false);
 
   if (seIncarca) {
     return (
@@ -164,6 +167,25 @@ export default function AnuntScreen() {
         }}
       />
       <ScrollView contentContainerStyle={styles.continut}>
+        {/* Imediat după publicare: îl îndemnăm pe om să-și trimită anunțul mai departe. */}
+        {nou === '1' && esteAlMeu && !felicitareInchisa && (
+          <ThemedView type="backgroundElement" style={styles.felicitare}>
+            <View style={styles.felicitareSus}>
+              <ThemedText type="smallBold" style={styles.felicitareText}>
+                ✅ Anunțul tău e publicat! Trimite-l pe WhatsApp sau Facebook ca să-l vadă mai mulți.
+              </ThemedText>
+              <Pressable
+                onPress={() => setFelicitareInchisa(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Închide"
+                hitSlop={Spacing.three}>
+                <ThemedText themeColor="textSecondary">✕</ThemedText>
+              </Pressable>
+            </View>
+            <Buton eticheta="↗ Trimite anunțul" onPress={trimite} />
+          </ThemedView>
+        )}
+
         {anunt.poze.length > 0 ? (
           <GaleriePoze poze={anunt.poze} />
         ) : (
@@ -298,6 +320,21 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
     fontWeight: 700,
+  },
+  felicitare: {
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
+    borderWidth: 2,
+    borderColor: '#43A047', // verdele din iconița aplicației
+  },
+  felicitareSus: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+  },
+  felicitareText: {
+    flex: 1,
   },
   alMeu: {
     alignSelf: 'flex-start',
