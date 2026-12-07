@@ -1,12 +1,13 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Buton } from '@/components/buton';
 import { CampFormular } from '@/components/camp-formular';
 import { InputText } from '@/components/input-text';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { intraCuGoogle } from '@/lib/intrare-google';
 import { supabase } from '@/lib/supabase';
 import { mesajEroareAutentificare } from '@/utils/erori-autentificare';
 
@@ -109,6 +110,18 @@ export function AutentificareEmail() {
     // Ca la cod: dacă a mers, ecranul Cont se schimbă singur.
   }
 
+  async function continuaCuGoogle() {
+    setSeTrimite(true);
+    setEroare(null);
+    try {
+      await intraCuGoogle(); // pe web, pagina pleacă spre Google
+    } catch (e) {
+      console.warn('Intrarea cu Google a eșuat:', e);
+      setEroare('Nu am putut deschide pagina Google. Verifică conexiunea și încearcă din nou.');
+      setSeTrimite(false);
+    }
+  }
+
   function inapoiLaEmail() {
     setPas('email');
     setEroare(null);
@@ -147,6 +160,19 @@ export function AutentificareEmail() {
   if (pas === 'email') {
     return (
       <View style={styles.container}>
+        {/* Deocamdată doar pe site; pe telefon vine la pasul următor. */}
+        {Platform.OS === 'web' && (
+          <>
+            <Buton
+              eticheta="Continuă cu Google"
+              onPress={continuaCuGoogle}
+              seIncarca={seTrimite}
+            />
+            <ThemedText type="small" themeColor="textSecondary" style={styles.sau}>
+              sau cu adresa de email
+            </ThemedText>
+          </>
+        )}
         <ThemedText themeColor="textSecondary">
           Scrie adresa de email. Îți trimitem un cod de 6 cifre — fără parolă de ținut minte.
         </ThemedText>
@@ -215,6 +241,9 @@ export function AutentificareEmail() {
 
 const styles = StyleSheet.create({
   acord: {
+    textAlign: 'center',
+  },
+  sau: {
     textAlign: 'center',
   },
   subliniat: {

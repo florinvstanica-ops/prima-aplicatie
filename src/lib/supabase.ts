@@ -1,7 +1,7 @@
 // Conexiunea aplicației la proiectul Supabase (după ghidul Expo „Using Supabase”).
 import '@/lib/stocare-sesiune';
 import { createClient } from '@supabase/supabase-js';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 // Valorile vin din fișierul .env.local (vezi .env.example).
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -21,8 +21,9 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     storage: typeof localStorage === 'undefined' ? undefined : localStorage,
     autoRefreshToken: true,
     persistSession: true,
+    // Pe web: după „Continuă cu Google”, sesiunea vine în adresa paginii și o citim de acolo.
     // Pe telefon nu există o adresă web din care să citim sesiunea.
-    detectSessionInUrl: false,
+    detectSessionInUrl: Platform.OS === 'web',
   },
 });
 
