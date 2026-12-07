@@ -47,3 +47,7 @@ example
 
 # Materiale pentru reclamă (sunete, filmări) — nu se urcă pe GitHub
 reclama/
+
+# Cheia de semnare Android (descărcată din EAS) — NU se urcă pe GitHub
+credentials.json
+credentials/
