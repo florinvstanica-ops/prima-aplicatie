@@ -87,6 +87,7 @@ export default function CautaScreen() {
           onReincarca={date.reincarca}
           onReimprospatare={date.reimprospateaza}
           mesajGol="N-am găsit ce cauți. Pune un anunț la „Cumpăr” și te sună vânzătorii."
+          tipNou="cumpar"
         />
       </SafeAreaView>
     </ThemedView>

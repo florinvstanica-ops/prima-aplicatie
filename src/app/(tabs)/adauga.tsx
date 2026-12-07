@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,11 +10,16 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAutentificare } from '@/hooks/use-auth';
 import { publicaAnunt } from '@/lib/anunturi';
 import { incarcaPozeleNoi, stergePoze } from '@/lib/poze';
+import type { TipAnunt } from '@/types/anunt';
 import { type AnuntNou, FORMULAR_GOL } from '@/utils/formular-anunt';
 
 // Tab-ul Adaugă: formularul apare doar pentru utilizatorii conectați.
 export default function AdaugaScreen() {
   const { sesiune, seIncarca } = useAutentificare();
+  // Tipul cerut în adresă (ex. „/adauga?tip=cumpar”, de la butonul din lista goală).
+  // Fără el (sau cu altă valoare), formularul pornește pe „Vând”.
+  const parametri = useLocalSearchParams<{ tip?: string }>();
+  const tipInitial: TipAnunt = parametri.tip === 'cumpar' ? 'cumpar' : 'vand';
 
   if (seIncarca) {
     return (
@@ -59,8 +64,10 @@ export default function AdaugaScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
         <View style={styles.flex}>
+          {/* `key`: când se schimbă tipul cerut, formularul pornește din nou, cu noul tip. */}
           <EditorAnunt
-            valoriInitiale={FORMULAR_GOL}
+            key={tipInitial}
+            valoriInitiale={{ ...FORMULAR_GOL, tip: tipInitial }}
             titlu="Adaugă anunț"
             etichetaButon="Publică"
             titluEroare="Anunțul nu a fost publicat"

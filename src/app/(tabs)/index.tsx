@@ -48,6 +48,7 @@ export default function AnunturiScreen() {
               ? 'Încă nu sunt cereri. Cauți ceva? Pune un anunț gratuit și te sună vânzătorii.'
               : 'Încă nu sunt anunțuri aici. Ai ceva de vândut? Pune-l gratuit.'
           }
+          tipNou={tip === 'cumpar' ? 'cumpar' : 'vand'}
         />
       </SafeAreaView>
     </ThemedView>

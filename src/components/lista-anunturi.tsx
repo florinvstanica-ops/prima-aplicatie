@@ -7,7 +7,7 @@ import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { Anunt } from '@/types/anunt';
+import type { Anunt, TipAnunt } from '@/types/anunt';
 
 type ListaAnunturiProps = {
   anunturi: Anunt[];
@@ -18,6 +18,8 @@ type ListaAnunturiProps = {
   onReimprospatare: () => void;
   /** Textul afișat când lista e goală, deasupra butonului „Adaugă anunț”. */
   mesajGol: string;
+  /** Cu ce tip pornește formularul deschis de butonul „Adaugă anunț”. */
+  tipNou: TipAnunt;
 };
 
 // Lista de anunțuri, folosită și pe tab-ul Anunțuri, și pe tab-ul Caută.
@@ -29,6 +31,7 @@ export function ListaAnunturi({
   onReincarca,
   onReimprospatare,
   mesajGol,
+  tipNou,
 }: ListaAnunturiProps) {
   const theme = useTheme();
 
@@ -45,7 +48,7 @@ export function ListaAnunturi({
         <ThemedText themeColor="textSecondary" style={styles.textGol}>
           {mesajGol}
         </ThemedText>
-        <Buton eticheta="Adaugă anunț" onPress={() => router.navigate('/adauga')} />
+        <Buton eticheta="Adaugă anunț" onPress={() => router.navigate({ pathname: '/adauga', params: { tip: tipNou } })} />
       </View>
     );
   }
