@@ -1,6 +1,8 @@
-import { FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { AnuntCard } from '@/components/anunt-card';
+import { Buton } from '@/components/buton';
 import { StareIncarcare } from '@/components/stare-incarcare';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, Spacing } from '@/constants/theme';
@@ -14,6 +16,8 @@ type ListaAnunturiProps = {
   eroare: string | null;
   onReincarca: () => void;
   onReimprospatare: () => void;
+  /** Textul afișat când lista e goală, deasupra butonului „Adaugă anunț”. */
+  mesajGol: string;
 };
 
 // Lista de anunțuri, folosită și pe tab-ul Anunțuri, și pe tab-ul Caută.
@@ -24,6 +28,7 @@ export function ListaAnunturi({
   eroare,
   onReincarca,
   onReimprospatare,
+  mesajGol,
 }: ListaAnunturiProps) {
   const theme = useTheme();
 
@@ -34,10 +39,14 @@ export function ListaAnunturi({
   } else if (eroare) {
     gol = <StareIncarcare tip="eroare" mesaj={eroare} onReincarca={onReincarca} />;
   } else {
+    // Lista goală nu e un capăt de drum: îl îndemnăm pe om să pună el un anunț.
     gol = (
-      <ThemedText themeColor="textSecondary" style={styles.gol}>
-        Niciun anunț găsit.
-      </ThemedText>
+      <View style={styles.gol}>
+        <ThemedText themeColor="textSecondary" style={styles.textGol}>
+          {mesajGol}
+        </ThemedText>
+        <Buton eticheta="Adaugă anunț" onPress={() => router.navigate('/adauga')} />
+      </View>
     );
   }
 
@@ -80,8 +89,12 @@ const styles = StyleSheet.create({
     paddingBottom: BottomTabInset + Spacing.three,
   },
   gol: {
-    textAlign: 'center',
+    gap: Spacing.four,
     paddingTop: Spacing.six,
+    paddingHorizontal: Spacing.three,
+  },
+  textGol: {
+    textAlign: 'center',
   },
   eroareSus: {
     color: '#D93025',

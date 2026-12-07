@@ -43,6 +43,11 @@ export default function AnunturiScreen() {
           eroare={date.eroare}
           onReincarca={date.reincarca}
           onReimprospatare={date.reimprospateaza}
+          mesajGol={
+            tip === 'cumpar'
+              ? 'Încă nu sunt cereri. Cauți ceva? Pune un anunț gratuit și te sună vânzătorii.'
+              : 'Încă nu sunt anunțuri aici. Ai ceva de vândut? Pune-l gratuit.'
+          }
         />
       </SafeAreaView>
     </ThemedView>
