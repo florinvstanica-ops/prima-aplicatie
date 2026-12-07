@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Buton } from '@/components/buton';
 import { CampFormular } from '@/components/camp-formular';
@@ -114,10 +114,14 @@ export function AutentificareEmail() {
     setSeTrimite(true);
     setEroare(null);
     try {
-      await intraCuGoogle(); // pe web, pagina pleacă spre Google
+      // Pe web, pagina pleacă spre Google. Pe telefon, se deschide o fereastră de browser,
+      // iar la întoarcere ecranul Cont arată automat contul (vezi use-auth.tsx).
+      await intraCuGoogle();
     } catch (e) {
       console.warn('Intrarea cu Google a eșuat:', e);
-      setEroare('Nu am putut deschide pagina Google. Verifică conexiunea și încearcă din nou.');
+      setEroare('Intrarea cu Google nu a reușit. Verifică conexiunea și încearcă din nou.');
+    } finally {
+      // Pe web, pagina oricum pleacă; pe telefon, butonul revine la normal (și dacă omul a renunțat).
       setSeTrimite(false);
     }
   }
@@ -160,19 +164,10 @@ export function AutentificareEmail() {
   if (pas === 'email') {
     return (
       <View style={styles.container}>
-        {/* Deocamdată doar pe site; pe telefon vine la pasul următor. */}
-        {Platform.OS === 'web' && (
-          <>
-            <Buton
-              eticheta="Continuă cu Google"
-              onPress={continuaCuGoogle}
-              seIncarca={seTrimite}
-            />
-            <ThemedText type="small" themeColor="textSecondary" style={styles.sau}>
-              sau cu adresa de email
-            </ThemedText>
-          </>
-        )}
+        <Buton eticheta="Continuă cu Google" onPress={continuaCuGoogle} seIncarca={seTrimite} />
+        <ThemedText type="small" themeColor="textSecondary" style={styles.sau}>
+          sau cu adresa de email
+        </ThemedText>
         <ThemedText themeColor="textSecondary">
           Scrie adresa de email. Îți trimitem un cod de 6 cifre — fără parolă de ținut minte.
         </ThemedText>

@@ -12,7 +12,7 @@ const OPERATOR = 'Tech Collective SRL';
 // Numele de dezvoltator din Google Play (contul Play e personal; „Tech Collective” era ocupat).
 const NUME_DEZVOLTATOR = 'KyronTech';
 const EMAIL_CONTACT = 'techcollective.reply@gmail.com';
-const ULTIMA_ACTUALIZARE = '6 decembrie 2026';
+const ULTIMA_ACTUALIZARE = '7 decembrie 2026';
 
 type Sectiune = {
   titlu: string;
@@ -30,7 +30,8 @@ const SECTIUNI: Sectiune[] = [
   {
     titlu: 'Ce date strângem',
     paragrafe: [
-      'Adresa de email — doar dacă îți faci cont. O folosim ca să-ți trimitem codul de intrare în cont. Nu o afișăm nimănui.',
+      'Adresa de email — doar dacă îți faci cont. Intri în cont fie cu un cod primit pe email, fie cu contul tău Google. Adresa de email nu o afișăm nimănui.',
+      'Dacă intri cu Google, Google ne transmite adresa de email, numele și poza de profil din contul tău Google. Folosim doar adresa de email; numele și poza nu le afișăm nicăieri și nu le folosim la nimic. Parola contului Google nu o primim.',
       'Datele din anunțurile tale — titlul, descrierea, prețul, categoria, localitatea, numărul de telefon și pozele pe care le adaugi. Le completezi tu, la publicarea unui anunț.',
       'Date tehnice — furnizorii noștri (mai jos) primesc, ca orice server de pe internet, informații tehnice precum adresa IP, necesare ca aplicația să funcționeze și să fie protejată de abuzuri.',
       'Nu folosim reclame, nu urmărim ce faci în aplicație și nu vindem datele nimănui.',
@@ -55,6 +56,7 @@ const SECTIUNI: Sectiune[] = [
       'Conturile, anunțurile și pozele sunt păstrate la Supabase, furnizorul nostru de bază de date și stocare.',
       'Site-ul este găzduit de Cloudflare.',
       'Emailurile cu codul de intrare sunt trimise prin serviciul de email Google (Gmail).',
+      'Dacă alegi „Continuă cu Google”, intrarea în cont se face pe pagina Google, după regulile Google.',
       'Acești furnizori prelucrează datele doar în numele nostru, ca să ne ofere serviciile lor.',
     ],
   },
@@ -63,7 +65,7 @@ const SECTIUNI: Sectiune[] = [
     paragrafe: [
       'Un anunț apare public 30 de zile. După ce expiră, nu mai este afișat altora, dar rămâne păstrat în contul tău, ca să-l poți reînnoi, până când îl ștergi.',
       'Poți șterge oricând un anunț din aplicație; odată cu el se șterg și pozele lui.',
-      `Contul (adresa de email) îl păstrăm până îl ștergi. Îl poți șterge oricând din aplicație sau de pe site: tab-ul Cont → „Șterge contul”. Dacă nu mai ai acces la cont, scrie-ne la ${EMAIL_CONTACT} și îl ștergem noi. La ștergerea contului se șterg definitiv și toate anunțurile și pozele lui.`,
+      `Contul (adresa de email și, dacă ai intrat cu Google, numele și poza de profil primite de la Google) îl păstrăm până îl ștergi. Îl poți șterge oricând din aplicație sau de pe site: tab-ul Cont → „Șterge contul”. Dacă nu mai ai acces la cont, scrie-ne la ${EMAIL_CONTACT} și îl ștergem noi. La ștergerea contului se șterg definitiv și toate anunțurile și pozele lui.`,
     ],
   },
   {

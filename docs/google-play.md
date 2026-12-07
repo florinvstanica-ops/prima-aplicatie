@@ -30,7 +30,7 @@ CUM FUNCȚIONEAZĂ
 • Vezi anunțurile fără cont: alegi „Vând” sau „Cumpăr”, categoria și localitatea.
 • Cauți după cuvinte: „porumb”, „purcei”, „cartofi”…
 • Ai găsit ce-ți trebuie? Apeși „Sună” și vorbești direct cu omul.
-• Vrei să publici? Îți faci cont doar cu adresa de email: primești un cod de 6 cifre, fără parolă de ținut minte.
+• Vrei să publici? Intri în cont cu Google dintr-o apăsare, sau cu adresa de email și un cod de 6 cifre — fără parolă de ținut minte.
 • Adaugi până la 5 poze, din cameră sau din galerie.
 • Prețul îl pui pe bucată, kilogram, tonă, sac, ladă sau litru — sau scrii „Preț negociabil”.
 • Anunțurile stau publice 30 de zile și le poți reînnoi oricând dintr-o apăsare.
@@ -70,7 +70,7 @@ Alege: **„All or some functionality is restricted”**, apoi **Add instruction
 - Any other information:
 
 ```
-Tab „Cont” → „Intră” → scrie adresa de mai sus și apasă „Trimite codul”. Pentru această adresă aplicația cere parola (ceilalți utilizatori primesc un cod pe email). Contul are deja 3 anunțuri de probă în „Anunțurile mele”.
+Tab „Cont”: NU apăsa „Continuă cu Google”. Scrie adresa de mai sus în câmpul de email și apasă „Trimite codul”. Pentru această adresă aplicația cere parola (ceilalți utilizatori primesc un cod pe email). Contul are deja 3 anunțuri de probă în „Anunțurile mele”.
 ```
 
 ### Ads (reclame)
@@ -99,6 +99,7 @@ Grupe de vârstă: **16–17** și **18 și peste** (Politica spune „cel puți
 ## 3. Data safety (siguranța datelor)
 
 **Întrebări generale**
+- Metode de creare a contului: **Nume de utilizator și alte autentificări** (cod pe email) + **OAuth** (Google). NU „nume de utilizator și parolă” (parola există doar la contul de verificare).
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes** (totul merge prin HTTPS)
 - Do you provide a way for users to request that their data is deleted? **Yes**
@@ -108,11 +109,16 @@ Grupe de vârstă: **16–17** și **18 și peste** (Politica spune „cel puți
 
 | Categorie Google | Tip de date | Scop |
 |---|---|---|
-| Personal info | Email address | Account management |
+| Personal info | Email address | Account management, App functionality |
+| Personal info | Name | Account management |
 | Personal info | Phone number | App functionality |
 | Photos and videos | Photos | App functionality |
 | App activity | Other user-generated content (textul anunțurilor) | App functionality |
 
+Răspunsurile complete sunt și în `docs/play-imagini/siguranta-datelor.csv` (se poate importa în Play Console → Siguranța datelor → Importă din CSV).
+
+De ce „Name”: la intrarea cu Google, Supabase primește și păstrează în cont numele (și poza de profil) din contul Google, chiar dacă aplicația nu le folosește. Le declarăm ca să fim corecți; se șterg odată cu contul.
+
 De ce „Shared = Nu”: Google nu socotește „partajare” datele pe care omul le face publice singur (anunțul cu telefon și poze), nici trimiterea către furnizorii care lucrează pentru noi (Supabase, Expo, Gmail).
 
-Nu bifăm: locație (nu citim locația telefonului), contacte, date financiare, istoric de navigare, identificatori de dispozitiv, statistici sau rapoarte de erori (nu avem așa ceva în aplicație).
+Nu bifăm: locație (nu citim locația telefonului; localitatea o alege omul din listă, ca parte din anunț), contacte, date financiare, istoric de navigare, identificatori de dispozitiv, statistici sau rapoarte de erori (nu avem așa ceva în aplicație).
