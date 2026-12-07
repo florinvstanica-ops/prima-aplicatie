@@ -16,5 +16,7 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-  ]
+  ],
+  // Worker-ul Cloudflare are verificarea lui: npx tsc --noEmit -p worker
+  "exclude": ["node_modules", "worker"]
 }

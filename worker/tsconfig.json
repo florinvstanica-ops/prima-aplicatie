@@ -1,0 +1,18 @@
+{
+  // Verificarea de tipuri pentru Worker-ul Cloudflare (rulează pe serverele Cloudflare, nu pe telefon).
+  // Verificare: npx tsc --noEmit -p worker
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2022"],
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@/*": ["../src/*"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

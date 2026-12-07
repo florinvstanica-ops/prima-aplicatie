@@ -1,12 +1,23 @@
-// Configurarea pentru Cloudflare: site-ul web e doar fișiere statice din dist/
-// (produse de `npx expo export -p web`).
+// Configurarea pentru Cloudflare: site-ul web = fișierele statice din dist/
+// (produse de `npx expo export -p web`) + un Worker mic pentru paginile de anunț.
 {
   // Trebuie să fie identic cu „Project name” din panoul Cloudflare.
   "name": "anunturi-agricole",
   "compatibility_date": "2026-11-01",
+  // Worker-ul: scrie titlul, descrierea și poza anunțului în pagină (pentru Google și WhatsApp).
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
+    // Prin `ASSETS`, Worker-ul poate cere fișierele site-ului.
+    "binding": "ASSETS",
     // Orice adresă fără fișier (ex. /anunt/123) primește index.html — aplicația alege ecranul.
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Doar aceste adrese trec prin Worker; restul se servesc direct, ca până acum.
+    "run_worker_first": ["/anunt/*"]
+  },
+  // Valori publice (sunt deja în codul site-ului). Cheia secretă `service_role` NU se pune aici.
+  "vars": {
+    "SUPABASE_URL": "https://niojbcszonyxuhjqhsfa.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_RVbPQ2XSuVTJiH-jrJ-2oQ_cQ1HrFlc"
   }
 }
