@@ -12,7 +12,13 @@
       "icon": "./assets/images/icon.png"
     },
     "android": {
-      "package": "ro.anunturiagricole.app",
+      "package": "anunturi.agricole",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.DUMP"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#43A047",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

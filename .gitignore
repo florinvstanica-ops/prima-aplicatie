@@ -44,3 +44,6 @@ example
 
 # Cloudflare (wrangler dev)
 .wrangler/
+
+# Materiale pentru reclamă (sunete, filmări) — nu se urcă pe GitHub
+reclama/

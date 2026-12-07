@@ -1,6 +1,6 @@
 # Google Play — textele și răspunsurile pentru Play Console
 
-Ciornă pentru fișa aplicației „Anunțuri agricole” (pachet `ro.anunturiagricole.app`).
+Ciornă pentru fișa aplicației „Anunțuri agricole” (pachet `anunturi.agricole`).
 Parola contului de verificare NU se scrie aici (depozitul e public) — o iei din notița ta privată.
 
 ---
