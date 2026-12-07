@@ -1,0 +1,5 @@
+# Roboții motoarelor de căutare pot citi tot site-ul.
+User-agent: *
+Allow: /
+
+Sitemap: https://anunturi-agricole.com/sitemap.xml

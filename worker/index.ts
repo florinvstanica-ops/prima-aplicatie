@@ -6,6 +6,7 @@
 //
 // Pentru adresele /anunt/<id>, Worker-ul ia anunțul din Supabase și scrie în pagină,
 // înainte s-o trimită: titlul, descrierea, poza și linkul canonic.
+// Tot aici se face /sitemap.xml: lista anunțurilor valabile, pentru Google.
 // Restul site-ului nu trece pe aici (vezi `run_worker_first` din wrangler.jsonc).
 import { formatPret } from '../src/utils/format';
 import type { UnitatePret } from '../src/types/anunt';
@@ -29,10 +30,15 @@ type AnuntPagina = {
 };
 
 const NUME_SITE = 'Anunțuri agricole';
+const ADRESA_SITE = 'https://anunturi-agricole.com';
 const FORMAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (new URL(request.url).pathname === '/sitemap.xml') {
+      return sitemap(env);
+    }
+
     // Pagina obișnuită (index.html), exact ca până acum.
     const pagina = await env.ASSETS.fetch(request);
 
@@ -49,9 +55,47 @@ export default {
     }
     if (!anunt) return pagina; // nu există sau a expirat
 
-    return adaugaEtichete(pagina, anunt, `https://anunturi-agricole.com/anunt/${potrivire[1]}`);
+    return adaugaEtichete(pagina, anunt, `${ADRESA_SITE}/anunt/${potrivire[1]}`);
   },
 } satisfies ExportedHandler<Env>;
+
+// /sitemap.xml: prima pagină + fiecare anunț valabil, cu data publicării.
+// Google îl citește ca să afle ce pagini există (îl trimitem o dată în Google Search Console).
+async function sitemap(env: Env): Promise<Response> {
+  const parametri = new URLSearchParams({
+    select: 'id,creat_la',
+    expira_la: `gt.${new Date().toISOString()}`,
+    order: 'creat_la.desc',
+  });
+  const raspuns = await fetch(`${env.SUPABASE_URL}/rest/v1/anunturi?${parametri}`, {
+    headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY },
+  });
+  if (!raspuns.ok) {
+    // Mai bine o eroare (Google reîncearcă) decât o listă goală (Google ar crede că nu mai e nimic).
+    return new Response('Sitemap indisponibil temporar', { status: 503 });
+  }
+  const anunturi = (await raspuns.json()) as { id: string; creat_la: string }[];
+
+  const adrese = [
+    `<url><loc>${ADRESA_SITE}/</loc></url>`,
+    ...anunturi.map(
+      (a) =>
+        `<url><loc>${ADRESA_SITE}/anunt/${atribut(a.id)}</loc><lastmod>${atribut(a.creat_la)}</lastmod></url>`,
+    ),
+  ];
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    adrese.join('\n') +
+    '\n</urlset>\n';
+
+  return new Response(xml, {
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600', // o oră: nu întrebăm Supabase la fiecare cerere
+    },
+  });
+}
 
 // Citește anunțul prin API-ul REST Supabase. Doar anunțurile valabile (neexpirate).
 // Aceleași reguli ca în aplicație: RLS permite oricui doar citirea.

@@ -13,7 +13,7 @@
     // Orice adresă fără fișier (ex. /anunt/123) primește index.html — aplicația alege ecranul.
     "not_found_handling": "single-page-application",
     // Doar aceste adrese trec prin Worker; restul se servesc direct, ca până acum.
-    "run_worker_first": ["/anunt/*"]
+    "run_worker_first": ["/anunt/*", "/sitemap.xml"]
   },
   // Valori publice (sunt deja în codul site-ului). Cheia secretă `service_role` NU se pune aici.
   "vars": {
