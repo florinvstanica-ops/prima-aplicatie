@@ -13,7 +13,8 @@ import type { CategorieId, TipAnunt } from '@/types/anunt';
 import { FARA_FILTRE, filtreazaAnunturi } from '@/utils/filtre';
 
 export default function AnunturiScreen() {
-  const [tip, setTip] = useState<TipAnunt>('vand');
+  // `null` = „Toate”: Vând și Cumpăr amestecate, cele mai noi primele.
+  const [tip, setTip] = useState<TipAnunt | null>(null);
   const [categorie, setCategorie] = useState<CategorieId | null>(null);
 
   const date = useAnunturi(); // anunțurile de pe server + starea încărcării
@@ -25,8 +26,9 @@ export default function AnunturiScreen() {
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
         <View style={styles.antet}>
           <ThemedText type="subtitle">Anunțuri</ThemedText>
-          <Comutator
+          <Comutator<TipAnunt | null>
             optiuni={[
+              { valoare: null, eticheta: 'Toate' },
               { valoare: 'vand', eticheta: 'Vând' },
               { valoare: 'cumpar', eticheta: 'Cumpăr' },
             ]}
