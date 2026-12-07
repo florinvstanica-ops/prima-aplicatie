@@ -2,24 +2,23 @@ import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CategoriiChips } from '@/components/categorii-chips';
 import { Comutator } from '@/components/comutator';
 import { ListaAnunturi } from '@/components/lista-anunturi';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAnunturi } from '@/hooks/use-anunturi';
-import type { CategorieId, TipAnunt } from '@/types/anunt';
+import type { TipAnunt } from '@/types/anunt';
 import { FARA_FILTRE, filtreazaAnunturi } from '@/utils/filtre';
 
+// Categoriile nu apar aici (cât sunt puține anunțuri, multe ar fi goale); filtrul pe categorii e în Caută.
 export default function AnunturiScreen() {
   // `null` = „Toate”: Vând și Cumpăr amestecate, cele mai noi primele.
   const [tip, setTip] = useState<TipAnunt | null>(null);
-  const [categorie, setCategorie] = useState<CategorieId | null>(null);
 
   const date = useAnunturi(); // anunțurile de pe server + starea încărcării
 
-  const anunturi = filtreazaAnunturi(date.anunturi, { ...FARA_FILTRE, tip, categorie });
+  const anunturi = filtreazaAnunturi(date.anunturi, { ...FARA_FILTRE, tip });
 
   return (
     <ThemedView style={styles.container}>
@@ -35,7 +34,6 @@ export default function AnunturiScreen() {
             valoareSelectata={tip}
             onSchimbare={setTip}
           />
-          <CategoriiChips valoareSelectata={categorie} onSchimbare={setCategorie} />
         </View>
 
         <ListaAnunturi
